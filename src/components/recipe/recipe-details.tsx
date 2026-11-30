@@ -52,8 +52,19 @@ const RecipeDetails = ({
 
   const { renderInstructionContent } = useInstructions({
     ingredients: recipe.ingredients,
+    ingredientSections: recipe.ingredientSections,
     scalingOption: selectedScalingOption,
   });
+
+  const ingredientSections = [...recipe.ingredientSections]
+    .sort((a, b) => a.order - b.order)
+    .map((section) => ({
+      ...section,
+      ingredients: recipe.ingredients.filter(
+        ({ sectionId }) => sectionId === section.id,
+      ),
+    }))
+    .filter(({ ingredients }) => ingredients.length > 0);
 
   const instructionSections = recipe.instructionSections
     .map((section) => ({
@@ -175,6 +186,16 @@ const RecipeDetails = ({
               {recipe.description}
             </p>
           ) : null}
+          {recipe.sourceUrl ? (
+            <a
+              href={recipe.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm underline"
+            >
+              Original recipe
+            </a>
+          ) : null}
         </div>
       </div>
 
@@ -216,30 +237,42 @@ const RecipeDetails = ({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {recipe.ingredients.length ? (
-                <ul className="list-inside list-disc space-y-3">
-                  {recipe.ingredients.map((ingredient, index) => {
-                    const name = toFirstLetterUppercase(ingredient.name);
-                    const quantityWithUnit = formatIngredientAmount(
-                      ingredient,
-                      selectedScalingOption,
-                    );
-                    return (
-                      <li
-                        key={index}
-                        className="items-start gap-3 break-words text-sm leading-relaxed text-forked-secondary-foreground"
-                      >
-                        {name}
-                        {quantityWithUnit ? ` (${quantityWithUnit})` : null}
-                        {ingredient.notes?.trim() ? (
-                          <span className="block whitespace-pre-wrap text-xs text-muted-foreground">
-                            {ingredient.notes}
-                          </span>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
+              {ingredientSections.length ? (
+                <div className="space-y-5">
+                  {ingredientSections.map((section) => (
+                    <div key={section.id} className="space-y-2">
+                      {section.name.trim() || ingredientSections.length > 1 ? (
+                        <h3 className="text-sm font-semibold text-foreground">
+                          {section.name.trim() || "Ingredients"}
+                        </h3>
+                      ) : null}
+                      <ul className="list-inside list-disc space-y-3">
+                        {section.ingredients.map((ingredient) => {
+                          const quantityWithUnit = formatIngredientAmount(
+                            ingredient,
+                            selectedScalingOption,
+                          );
+                          return (
+                            <li
+                              key={ingredient.id}
+                              className="break-words text-sm leading-relaxed text-forked-secondary-foreground"
+                            >
+                              {toFirstLetterUppercase(ingredient.name)}
+                              {quantityWithUnit
+                                ? ` (${quantityWithUnit})`
+                                : null}
+                              {ingredient.notes?.trim() ? (
+                                <span className="block whitespace-pre-wrap text-xs text-muted-foreground">
+                                  {ingredient.notes}
+                                </span>
+                              ) : null}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <p className="text-sm text-forked-secondary-foreground">
                   No ingredients listed.

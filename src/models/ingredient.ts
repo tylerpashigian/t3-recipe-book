@@ -1,9 +1,11 @@
 export type Ingredient = {
   id: string;
+  ingredientId: string;
   name: string;
   quantity?: number | null;
   unit?: string | null;
   notes?: string | null;
+  sectionId: string;
   recipeId: string;
 };
 
@@ -13,10 +15,15 @@ export type IngredientSummary = {
 };
 
 export type IngredientFormModel = {
-  id?: string | null;
+  lineId?: string;
+  ingredientId?: string;
+  newIngredientName?: string;
+  suggestedIngredientId?: string;
+  alternativeIngredientIds?: string[];
   name: string;
   quantity: number | null;
   unit: string | null;
   notes: string | null;
-  recipeId?: string | null;
+  sectionId: string;
+  originalLine?: string | null;
 };
