@@ -2,6 +2,21 @@
 
 This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
 
+## Local database
+
+Copy `.env.example` to `.env.local` and fill in the app settings. With the example database URLs, `pnpm local:db` starts a named local Prisma Postgres instance when needed. Keep that terminal open and run the app in a second terminal. The command can also reuse a running local PostgreSQL database configured in `.env.local`. It applies checked-in migrations, generates Prisma Client, and runs the type-checked seed.
+
+The seed includes three recipes adapted from the development collection, a small ingredient catalog, categories, and the fake users `seed-riley` and `seed-jamie`. Their local test password is `forked-local`. Rerunning the seed preserves edits and user-added records.
+
+The grouped ingredient schema needs a migration before normal startup or a preview build can use it. When preparing that migration, preserve the order and labels of any imported groups and place ungrouped lines in a default group. Move cooking details from legacy ingredient wording into prep notes where needed before dropping the wording.
+
+To try the schema on a separate disposable local database while preparing a migration, point `.env.local` at that database and run:
+
+```sh
+pnpm exec dotenv -e .env.local -- pnpm exec prisma db push
+pnpm local:seed
+```
+
 ## What's next? How do I make an app with this?
 
 We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
