@@ -110,7 +110,7 @@ const Login = () => {
                     </div>
                   ))}
 
-                  <div className="relative">
+                  <div className="relative my-6">
                     <Separator />
                     <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-forked-background px-2 text-sm">
                       or
