@@ -273,19 +273,8 @@ export const useInstructions = ({
 
         parts.push(
           <Popover key={`${startIndex}-${matchedText}`}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className="inline-flex whitespace-nowrap rounded bg-forked-secondary-foreground/20 px-1 py-0.5 text-left leading-none"
-              >
-                {matchedText}
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              side="top"
-              align="center"
-              className="max-w-64 w-auto break-words p-3 text-sm leading-relaxed"
-            >
+            <PopoverTrigger variant="highlight">{matchedText}</PopoverTrigger>
+            <PopoverContent side="top" align="center" variant="detail">
               <ul className="space-y-3">
                 {matchedIngredients?.map((ingredient) => {
                   const quantity = formatIngredientAmount(

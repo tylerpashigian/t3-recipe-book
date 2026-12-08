@@ -1,11 +1,17 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { type ComponentProps, withoutStyleOverrides } from "./component-props";
 import { cn } from "~/lib/utils";
 
 const inputVariants = cva(
   "flex h-10 w-full rounded-md bg-background px-3 py-2 text-base md:text-sm file:border-0 file:bg-transparent file:text-base md:file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
+      size: {
+        default: "",
+        lg: "h-11 px-4 py-3 text-foreground",
+      },
+      hasLeadingIcon: { true: "pl-10" },
       variant: {
         default:
           "border border-input ring-offset-background focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-2",
@@ -18,24 +24,40 @@ const inputVariants = cva(
   },
 );
 
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement>,
-    VariantProps<typeof inputVariants> {}
+export type InputProps = ComponentProps<
+  Omit<React.ComponentPropsWithoutRef<"input">, "size">
+> &
+  Pick<VariantProps<typeof inputVariants>, "variant" | "size"> & {
+    leadingIcon?: React.ReactNode;
+  };
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, type, ...props }, ref) => {
-    return (
+  ({ variant, size, leadingIcon, ...props }, ref) => {
+    const input = (
       <input
-        type={type}
-        className={cn(inputVariants({ variant, className }))}
+        {...withoutStyleOverrides(props)}
+        className={cn(
+          inputVariants({ variant, size, hasLeadingIcon: !!leadingIcon }),
+        )}
         ref={ref}
-        {...props}
       />
+    );
+
+    if (!leadingIcon) return input;
+
+    return (
+      <div className="relative">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground"
+        >
+          {leadingIcon}
+        </span>
+        {input}
+      </div>
     );
   },
 );
-
 Input.displayName = "Input";
 
 export { Input };

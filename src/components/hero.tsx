@@ -1,10 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { Button } from "./UI/button";
+import { ButtonLink } from "./UI/button";
 import LandingBuilderPreview from "./landing-builder-preview";
 import { LANDING_BUILDER_LAYOUT } from "./landing-layout";
 
@@ -52,21 +51,18 @@ const Hero = ({ onBuilderProjectionChange }: HeroProps) => {
             easy way to see what dinner could be tonight.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button
-              asChild
-              size="lg"
-              className="min-h-11 w-full whitespace-normal sm:w-auto"
-            >
-              <Link href="/recipes">Browse recipes</Link>
-            </Button>
-            <Button
-              asChild
+            <ButtonLink size="lg" fullWidth wrap href="/recipes">
+              Browse recipes
+            </ButtonLink>
+            <ButtonLink
               size="lg"
               variant="primary-outline"
-              className="min-h-11 w-full whitespace-normal sm:w-auto"
+              fullWidth
+              wrap
+              href="/recipe/build"
             >
-              <Link href="/recipe/build">Build from ingredients</Link>
-            </Button>
+              Build from ingredients
+            </ButtonLink>
           </div>
         </div>
         <div className="relative mx-auto hidden w-full max-w-xs sm:max-w-md lg:block lg:max-w-none">

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "~/lib/utils";
+import { type ComponentProps, withoutStyleOverrides } from "./component-props";
 
 const badgeVariants = cva(
   "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
@@ -19,6 +19,7 @@ const badgeVariants = cva(
         subtle:
           "border-forked-primary/20 bg-forked-primary/10 text-forked-primary hover:bg-forked-primary/10",
         outline: "text-foreground",
+        selection: "bg-background text-foreground",
       },
     },
     defaultVariants: {
@@ -27,14 +28,31 @@ const badgeVariants = cva(
   },
 );
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+type BadgeStyleProps = VariantProps<typeof badgeVariants>;
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+export type BadgeProps = ComponentProps<React.ComponentPropsWithoutRef<"div">> &
+  BadgeStyleProps;
+
+export function Badge({ variant, ...props }: BadgeProps) {
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+    <div
+      {...withoutStyleOverrides(props)}
+      className={badgeVariants({ variant })}
+    />
   );
 }
 
-export { Badge, badgeVariants };
+type BadgeButtonProps = ComponentProps<
+  React.ComponentPropsWithoutRef<"button">
+> &
+  BadgeStyleProps;
+
+export function BadgeButton({ variant, ...props }: BadgeButtonProps) {
+  return (
+    <button
+      type="button"
+      {...withoutStyleOverrides(props)}
+      className={badgeVariants({ variant })}
+    />
+  );
+}

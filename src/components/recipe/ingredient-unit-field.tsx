@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 
 import { ingredientUnits } from "~/utils/ingredient-units";
-import { badgeVariants } from "../UI/badge";
+import { BadgeButton } from "../UI/badge";
 import { Input } from "../UI/input";
 
 const IngredientUnitField = ({
@@ -22,45 +22,40 @@ const IngredientUnitField = ({
   return (
     <div className="flex flex-col gap-2">
       <p id={`${fieldId}-unit-label`}>Unit</p>
-      <div role="group" aria-labelledby={`${fieldId}-unit-label`}>
-        <button
+      <div
+        className="flex flex-wrap gap-2 p-1"
+        role="group"
+        aria-labelledby={`${fieldId}-unit-label`}
+      >
+        <BadgeButton
           type="button"
           aria-pressed={!isCustomUnit && !value}
-          className={badgeVariants({
-            variant: !isCustomUnit && !value ? "default" : "outline",
-            className: "m-1",
-          })}
+          variant={!isCustomUnit && !value ? "default" : "outline"}
           onClick={() => {
             setIsCustomUnit(false);
             onChange(null);
           }}
         >
           No unit
-        </button>
+        </BadgeButton>
         {ingredientUnits.map((unit) => (
-          <button
+          <BadgeButton
             type="button"
             key={unit}
             aria-pressed={!isCustomUnit && unit === value}
-            className={badgeVariants({
-              variant: !isCustomUnit && unit === value ? "default" : "outline",
-              className: "m-1",
-            })}
+            variant={!isCustomUnit && unit === value ? "default" : "outline"}
             onClick={() => {
               setIsCustomUnit(false);
               onChange(unit);
             }}
           >
             {unit}
-          </button>
+          </BadgeButton>
         ))}
-        <button
+        <BadgeButton
           type="button"
           aria-pressed={isCustomUnit}
-          className={badgeVariants({
-            variant: isCustomUnit ? "default" : "outline",
-            className: "m-1",
-          })}
+          variant={isCustomUnit ? "default" : "outline"}
           onClick={() => {
             if (!isCustomUnit) {
               setIsCustomUnit(true);
@@ -69,7 +64,7 @@ const IngredientUnitField = ({
           }}
         >
           custom
-        </button>
+        </BadgeButton>
       </div>
       {isCustomUnit ? (
         <div className="flex flex-col gap-2">

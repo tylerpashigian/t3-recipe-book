@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { Button } from "~/components/UI/button";
+import { Button, ButtonLink } from "~/components/UI/button";
 import type { RecipeSummary } from "~/models/recipe";
 import { RecipeCard, Skeleton } from "./recipe-card";
 
@@ -42,12 +40,12 @@ const RecipeTable = ({
         {hasActiveFilters ? (
           <Button onClick={onClearFilters}>Clear filters</Button>
         ) : null}
-        <Button
-          asChild
+        <ButtonLink
           variant={hasActiveFilters ? "primary-outline" : "default"}
+          href="/recipe/build"
         >
-          <Link href="/recipe/build">Build from ingredients</Link>
-        </Button>
+          Build from ingredients
+        </ButtonLink>
       </div>
     </div>
   );
