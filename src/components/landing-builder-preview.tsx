@@ -39,40 +39,42 @@ const PreviewRecipeCard = ({ recipe }: { recipe: RecipeSummary }) => {
   const totalTime = +(recipe.prepTime ?? 0) + +(recipe.cookTime ?? 0);
 
   return (
-    <Card className="flex h-full flex-col border-border bg-forked-background shadow-sm">
-      <CardHeader className="space-y-2 p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <CardTitle className="text-lg leading-tight text-foreground sm:text-xl">
-            {recipe.name}
-          </CardTitle>
-          <div className="flex shrink-0 items-center gap-1 text-sm font-medium text-foreground">
-            <IoHeart className="h-4 w-4 fill-current text-forked-accent" />
-            {recipe.favoriteCount}
+    <Card variant="surface">
+      <div className="flex h-full flex-col">
+        <CardHeader size="compact">
+          <div className="flex items-start justify-between gap-3">
+            <CardTitle size="md">{recipe.name}</CardTitle>
+            <div className="flex shrink-0 items-center gap-1 text-sm font-medium text-foreground">
+              <IoHeart className="h-4 w-4 fill-current text-forked-accent" />
+              {recipe.favoriteCount}
+            </div>
           </div>
+          <p className="line-clamp-2 text-sm text-forked-secondary-foreground">
+            {recipe.description}
+          </p>
+        </CardHeader>
+        <div className="mt-auto">
+          <CardContent size="compact">
+            <div className="mb-3 flex flex-wrap gap-2">
+              {recipe.categories.map((category) => (
+                <Badge key={category.id} variant="subtle">
+                  {category.name}
+                </Badge>
+              ))}
+            </div>
+            <div className="flex items-center gap-4 text-sm text-forked-secondary-foreground">
+              <span className="flex items-center gap-1">
+                <Clock className="h-4 w-4" />
+                {totalTime} min
+              </span>
+              <span className="flex items-center gap-1">
+                <Users className="h-4 w-4" />
+                {recipe.servings}
+              </span>
+            </div>
+          </CardContent>
         </div>
-        <p className="line-clamp-2 text-sm text-forked-secondary-foreground">
-          {recipe.description}
-        </p>
-      </CardHeader>
-      <CardContent className="mt-auto p-4 pt-0 sm:p-5 sm:pt-0">
-        <div className="mb-3 flex flex-wrap gap-2">
-          {recipe.categories.map((category) => (
-            <Badge key={category.id} variant="subtle">
-              {category.name}
-            </Badge>
-          ))}
-        </div>
-        <div className="flex items-center gap-4 text-sm text-forked-secondary-foreground">
-          <span className="flex items-center gap-1">
-            <Clock className="h-4 w-4" />
-            {totalTime} min
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="h-4 w-4" />
-            {recipe.servings}
-          </span>
-        </div>
-      </CardContent>
+      </div>
     </Card>
   );
 };
@@ -95,7 +97,6 @@ const LandingBuilderPreview = () => {
         selected={previewIngredients}
         onChange={() => undefined}
         placeholder="Select an ingredient"
-        className="pointer-events-none"
       />
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {previewRecipes.map((recipe) => (

@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 import { useRecipe } from "~/hooks/data/recipe";
 import RecipeForm from "~/components/recipe/recipe-form";
-import WithNavBar from "~/components/UI/with-nabvar";
+import WithNavBar from "~/components/navigation/with-navbar";
 import { type RecipeFormModel } from "~/models/recipe";
 import {
   AlertDialog,

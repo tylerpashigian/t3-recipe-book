@@ -2,7 +2,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogPortal,
   DialogTitle,
 } from "~/components/UI/dialog";
 import {
@@ -36,26 +35,20 @@ const IngredientPopover = ({
 
   return isDesktop ? (
     <Dialog open={isOpen} onOpenChange={onOpenChange} modal={true}>
-      <DialogPortal>
-        <DialogContent className="border-none bg-transparent p-0 duration-0">
-          <div className="flex max-h-[calc(100dvh-2rem)] flex-col gap-2 overflow-y-auto rounded-lg border bg-white p-8 shadow-lg dark:bg-slate-950 sm:rounded-lg">
-            <DialogDescription className="hidden">
-              Ingredient modal
-            </DialogDescription>
-            <DialogTitle className="text-base font-normal">
-              Edit Ingredient
-            </DialogTitle>
-            {children}
-          </div>
-        </DialogContent>
-      </DialogPortal>
+      <DialogContent variant="bare">
+        <div className="flex max-h-[calc(100dvh-2rem)] flex-col gap-2 overflow-y-auto rounded-lg border bg-white p-8 shadow-lg dark:bg-slate-950 sm:rounded-lg">
+          <DialogDescription visuallyHidden>Ingredient modal</DialogDescription>
+          <DialogTitle size="sm">Edit Ingredient</DialogTitle>
+          {children}
+        </div>
+      </DialogContent>
     </Dialog>
   ) : (
     <Drawer open={isOpen} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-[calc(100dvh-1rem)]">
-        <DrawerHeader className="shrink-0">
+      <DrawerContent>
+        <DrawerHeader>
           <DrawerTitle>Edit Ingredient</DrawerTitle>
-          <DrawerDescription className="hidden">
+          <DrawerDescription visuallyHidden>
             Ingredient Drawer
           </DrawerDescription>
         </DrawerHeader>

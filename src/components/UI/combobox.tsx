@@ -1,9 +1,12 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "~/lib/utils";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 
-import { Badge } from "~/components/UI/badge";
-import { Button } from "~/components/UI/button";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { type ComponentProps } from "./component-props";
+import { Badge, BadgeButton } from "./badge";
 import {
   Command,
   CommandEmpty,
@@ -11,29 +14,27 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "~/components/UI/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "~/components/UI/popover";
+} from "./command";
+import { Popover, PopoverContent } from "./popover";
 
 export type OptionType = Record<"value" | "label", string>;
 
 export type NewOptionType = OptionType & { isNew?: boolean };
 
-interface ComboboxProps {
+type ComboboxProps = ComponentProps<{
   options: Record<"value" | "label", string>[];
   selected: Record<"value" | "label", string>[];
   onChange: (value: NewOptionType[]) => void;
   onBlur?: () => void;
   isMultiSelect?: boolean;
   allowsCustomValue?: boolean;
-  className?: string;
   placeholder?: string;
   disabled?: boolean;
+  id?: string;
   "aria-label"?: string;
-}
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+}>;
 
 const normalizeLabel = (label: string) =>
   label.trim().replace(/\s+/g, " ").toLowerCase();
@@ -47,13 +48,21 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       onBlur,
       isMultiSelect = true,
       allowsCustomValue = false,
-      className,
+      placeholder = "Select ...",
       disabled = false,
-      "aria-label": ariaLabel,
-      ...props
+      id,
+      "aria-label": label = placeholder,
+      "aria-labelledby": labelledBy,
+      "aria-describedby": describedBy,
     },
     ref,
   ) => {
+    const selectionId = React.useId();
+    const triggerRef = React.useRef<HTMLButtonElement>(null);
+    React.useImperativeHandle<
+      HTMLButtonElement | null,
+      HTMLButtonElement | null
+    >(ref, () => triggerRef.current, []);
     const [open, setOpen] = React.useState(false);
     const [searchValue, setSearchValue] = React.useState("");
 
@@ -79,115 +88,90 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       return [...matches, { label, value: query, isNew: true }];
     }, [options, searchValue, allowsCustomValue]);
 
-    // on delete key press, remove last selected item
-    React.useEffect(() => {
-      const handleKeyDown = (e: KeyboardEvent) => {
-        // if (e.key === "Backspace" && selected.length > 0) {
-        //   onChange(
-        //     selected.filter((_, index) => index !== selected.length - 1),
-        //   );
-        // }
-
-        // close on escape
-        if (e.key === "Escape") {
-          setOpen(false);
-        }
-      };
-
-      document.addEventListener("keydown", handleKeyDown);
-
-      return () => {
-        document.removeEventListener("keydown", handleKeyDown);
-      };
-    }, [onChange, selected]);
-
     return (
       <Popover
-        open={disabled ? false : open}
+        open={!disabled && open}
         onOpenChange={(nextOpen) => {
           if (!disabled) setOpen(nextOpen);
         }}
       >
-        <PopoverTrigger asChild className={className}>
-          <Button
-            ref={ref}
-            type="button"
-            variant="outline"
+        <div
+          className={cn(
+            "relative flex min-h-[2.5rem] w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium",
+            !disabled && "hover:bg-accent hover:text-accent-foreground",
+          )}
+        >
+          <PopoverPrimitive.Trigger
+            ref={triggerRef}
             role="combobox"
-            aria-label={ariaLabel}
-            aria-expanded={open}
-            className={`group w-full justify-between ${
-              selected.length > 1 ? "h-full" : "h-10"
-            } ${
-              disabled ? "disabled:cursor-default disabled:opacity-100" : ""
-            }`}
+            id={id}
+            aria-label={label}
+            aria-labelledby={labelledBy}
+            aria-describedby={
+              selected.length
+                ? [describedBy, selectionId].filter(Boolean).join(" ")
+                : describedBy
+            }
+            className="absolute -inset-px rounded-md ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             disabled={disabled}
-            onClick={() => {
-              if (!disabled) setOpen(!open);
-            }}
-          >
-            <>
-              <div className="flex flex-wrap items-center gap-1">
-                {isMultiSelect
-                  ? selected.map((item) => (
-                      <Badge
+          />
+          <div className="pointer-events-none relative flex flex-wrap items-center gap-1">
+            {isMultiSelect
+              ? selected.map((item) =>
+                  disabled ? (
+                    <Badge variant="outline" key={item.value}>
+                      {item.label}
+                    </Badge>
+                  ) : (
+                    <div className="pointer-events-auto" key={item.value}>
+                      <BadgeButton
                         variant="outline"
-                        key={item.value}
-                        className="flex items-center gap-1 group-hover:bg-background"
-                        onClick={() => handleUnselect(item)}
+                        aria-label={`Remove ${item.label}`}
+                        onClick={() => {
+                          handleUnselect(item);
+                          triggerRef.current?.focus();
+                        }}
                       >
-                        {item.label}
-                        <Button
-                          asChild
-                          variant="outline"
-                          size="badgeIcon"
-                          className="border-none"
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              handleUnselect(item);
-                            }
-                          }}
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                          }}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleUnselect(item);
-                          }}
-                        >
-                          <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-                        </Button>
-                      </Badge>
-                    ))
-                  : selected.map((item, i) => (
-                      <p key={`${item.value}_${i}`}>{item.label}</p>
-                    ))}
-                {selected.length === 0 && (
-                  <span>{props.placeholder ?? "Select ..."}</span>
-                )}
-              </div>
-              <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-            </>
-          </Button>
-        </PopoverTrigger>
+                        <span className="flex items-center gap-1">
+                          {item.label}
+                          <X
+                            aria-hidden="true"
+                            className="h-3 w-3 text-muted-foreground"
+                          />
+                        </span>
+                      </BadgeButton>
+                    </div>
+                  ),
+                )
+              : selected.map((item) => (
+                  <span key={item.value}>{item.label}</span>
+                ))}
+            {selected.length === 0 && <span>{placeholder}</span>}
+          </div>
+          {selected.length > 0 && (
+            <span className="sr-only" id={selectionId}>
+              Selected: {selected.map(({ label }) => label).join(", ")}
+            </span>
+          )}
+          <ChevronsUpDown
+            aria-hidden="true"
+            className="pointer-events-none relative h-4 w-4 shrink-0 opacity-50"
+          />
+        </div>
         <PopoverContent
-          className="w-full p-0"
-          // acounting for iPhone safe area - using max value for largest devices
-          // TODO: find a better way to handle this
+          variant="picker"
           collisionPadding={{ top: 200, bottom: 37 }}
         >
-          <Command className={className} shouldFilter={false}>
+          <Command shouldFilter={false}>
             <CommandInput
               value={searchValue}
               onValueChange={setSearchValue}
               onBlur={onBlur}
               placeholder="Search ..."
             />
-            <CommandList>
+            <CommandList size="compact">
               <CommandEmpty>No item found.</CommandEmpty>
-              <CommandGroup className="max-h-64 overflow-auto">
+              <CommandGroup>
                 {availableOptions.map((option) => (
                   <CommandItem
                     key={option.isNew ? `new-${option.value}` : option.value}
