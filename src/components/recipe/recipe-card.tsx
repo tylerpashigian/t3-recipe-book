@@ -22,10 +22,8 @@ export const RecipeCard = ({ recipe }: { recipe: RecipeSummary }) => {
             <CardHeader size="flush">
               <div className="mb-2 flex items-start justify-between">
                 <div className="min-w-0 flex-1">
-                  <CardTitle size="lg">
-                    <span className="line-clamp-2 transition-colors group-hover:text-forked-primary">
-                      {recipe.name}
-                    </span>
+                  <CardTitle size="lg" variant="interactive" truncate>
+                    {recipe.name}
                   </CardTitle>
                 </div>
                 <div className="ml-3 flex items-center gap-2">

@@ -68,7 +68,7 @@ const Recipes = () => {
                   <Input
                     placeholder="Search recipes"
                     size="lg"
-                    leadingIcon={<Search className="h-4 w-4" />}
+                    leadingIcon={<Search />}
                     onChange={(query) => setQuery(query.target.value)}
                     value={query}
                   />

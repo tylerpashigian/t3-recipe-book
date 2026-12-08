@@ -59,14 +59,21 @@ const titleSizes = {
 
 const CardTitle = React.forwardRef<
   HTMLDivElement,
-  CardPartProps & { size?: keyof typeof titleSizes }
->(({ size = "default", ...props }, ref) => (
+  CardPartProps & {
+    size?: keyof typeof titleSizes;
+    variant?: "default" | "interactive";
+    truncate?: boolean;
+  }
+>(({ size = "default", variant = "default", truncate, ...props }, ref) => (
   <div
     {...withoutStyleOverrides(props)}
     ref={ref}
     className={cn(
       "font-semibold tracking-tight text-foreground",
       titleSizes[size],
+      variant === "interactive" &&
+        "transition-colors group-hover:text-forked-primary",
+      truncate && "line-clamp-2",
     )}
   />
 ));
