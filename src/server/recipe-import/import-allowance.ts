@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 
 const monthlySaveLimit = 20;
 const previewsPerMinute = 3;
-const modelCallsPerDay = 100;
+const modelCallsPerDay = 1000;
 const minuteMs = 60_000;
 const dayMs = 24 * 60 * minuteMs;
 

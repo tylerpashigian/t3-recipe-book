@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useForm } from "@tanstack/react-form";
 import { IoClose } from "react-icons/io5";
 import { Plus } from "lucide-react";
 
 import { Button } from "~/components/UI/button";
+import { FieldSet } from "~/components/UI/field";
 import { Input } from "~/components/UI/input";
 import Separator from "~/components/UI/separator";
 import { Combobox, type OptionType } from "~/components/UI/combobox";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
 import { Textarea } from "../UI/textarea";
+import { RecipeUrlSchema } from "~/server/api/models/recipe-url";
 import { type IngredientSummary } from "~/models/ingredient";
 import type {
   Recipe,
@@ -34,6 +36,7 @@ type Props = {
   recipe?: Recipe;
   draft?: RecipeFormModel;
   isLoading?: boolean;
+  renderBeforeForm?: (isDirty: boolean) => ReactNode;
   onSubmit?: (recipe: RecipeFormModel) => Promise<void> | void;
   onCancel?: () => Promise<void> | void;
 };
@@ -44,6 +47,12 @@ function recipeIssues(
 ) {
   const issues = ingredientSectionIssues(values, catalogNames);
   if (!values.name.trim()) issues.push("Enter a recipe name.");
+  if (
+    values.sourceUrl?.trim() &&
+    !RecipeUrlSchema.safeParse(values.sourceUrl).success
+  ) {
+    issues.push("Enter a valid recipe source URL.");
+  }
   const unresolved = values.ingredients.filter(
     ({ ingredientId, newIngredientName }) =>
       !ingredientId && !newIngredientName?.trim(),
@@ -93,6 +102,7 @@ const RecipeForm = ({
   allIngredients = [],
   categories = [],
   isLoading = false,
+  renderBeforeForm,
   onSubmit,
   onCancel,
 }: Props) => {
@@ -137,12 +147,12 @@ const RecipeForm = ({
       : undefined;
   };
 
-  return (
+  const recipeForm = (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        if (isOpen) return;
+        if (isOpen || isLoading) return;
 
         void form.handleSubmit();
       }}
@@ -262,6 +272,48 @@ const RecipeForm = ({
                     ) : null}
                   </>
                 )}
+              </form.Field>
+            </div>
+
+            <div>
+              <form.Field name="sourceUrl">
+                {(field) => {
+                  const invalid =
+                    Boolean(field.state.value?.trim()) &&
+                    !RecipeUrlSchema.safeParse(field.state.value).success;
+                  return (
+                    <>
+                      <label htmlFor={field.name} className="font-bold">
+                        Source URL (optional)
+                      </label>
+                      <Input
+                        type="url"
+                        id={field.name}
+                        name={field.name}
+                        maxLength={2048}
+                        placeholder="https://example.com/recipe"
+                        className="mt-2 w-full px-4 py-3 text-foreground"
+                        value={field.state.value ?? ""}
+                        onBlur={field.handleBlur}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                        aria-invalid={invalid}
+                        aria-describedby={
+                          invalid ? "source-url-error" : undefined
+                        }
+                      />
+                      {invalid ? (
+                        <p
+                          id="source-url-error"
+                          className="mt-2 text-sm text-destructive"
+                        >
+                          Enter a valid public recipe URL.
+                        </p>
+                      ) : null}
+                    </>
+                  );
+                }}
               </form.Field>
             </div>
 
@@ -729,6 +781,23 @@ const RecipeForm = ({
         </div>
       </div>
     </form>
+  );
+
+  if (!renderBeforeForm) return recipeForm;
+
+  return (
+    <>
+      <form.Subscribe<boolean> selector={({ isDirty }) => isDirty}>
+        {renderBeforeForm}
+      </form.Subscribe>
+      <FieldSet
+        disabled={isLoading}
+        aria-label="Recipe details"
+        className="min-w-0"
+      >
+        {recipeForm}
+      </FieldSet>
+    </>
   );
 };
 

@@ -131,7 +131,7 @@ export const convertRecipeFormToRecipeRequest = (
     id: data.id ?? undefined,
     name: data.name,
     description: data.description,
-    sourceUrl: data.sourceUrl,
+    sourceUrl: data.sourceUrl?.trim() ? data.sourceUrl.trim() : null,
     ingredients: data.ingredients.map(convertIngredientFormToIngredientRequest),
     ingredientSections: data.ingredientSections.map((section, order) => ({
       ...section,
