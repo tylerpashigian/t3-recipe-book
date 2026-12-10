@@ -163,18 +163,16 @@ export default function CreateRecipeForm({ userId }: { userId: string }) {
           open={isImportConfirmationOpen}
           onOpenChange={setIsImportConfirmationOpen}
         >
-          <AlertDialogContent className="max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] overflow-y-auto rounded-xl motion-reduce:animate-none sm:max-w-md sm:rounded-xl">
-            <AlertDialogHeader className="text-left">
+          <AlertDialogContent variant="responsive">
+            <AlertDialogHeader>
               <AlertDialogTitle>Replace your draft?</AlertDialogTitle>
-              <AlertDialogDescription className="leading-relaxed">
+              <AlertDialogDescription>
                 Your unsaved recipe edits will be replaced when the import
                 preview is ready.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <AlertDialogFooter className="gap-2 sm:space-x-0">
-              <AlertDialogCancel className="mt-0">
-                Keep editing
-              </AlertDialogCancel>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep editing</AlertDialogCancel>
               <AlertDialogAction
                 disabled={!canImport}
                 onClick={() => importer.mutate({ url: recipeUrl })}

@@ -247,7 +247,9 @@ const RecipeForm = ({
                   name="name"
                   validators={{
                     onChange: ({ value }) =>
-                      value.trim() === "" ? "Please enter a recipe name" : undefined,
+                      value.trim() === ""
+                        ? "Please enter a recipe name"
+                        : undefined,
                   }}
                 >
                   {(field) => (
@@ -276,49 +278,49 @@ const RecipeForm = ({
                 </form.Field>
               </div>
 
-            <div>
-              <form.Field name="sourceUrl">
-                {(field) => {
-                  const invalid =
-                    Boolean(field.state.value?.trim()) &&
-                    !RecipeUrlSchema.safeParse(field.state.value).success;
-                  return (
-                    <>
-                      <label htmlFor={field.name} className="font-bold">
-                        Source URL (optional)
-                      </label>
-                      <div className="mt-2">
-                      <Input
-                        size="lg"
-                        type="url"
-                        id={field.name}
-                        name={field.name}
-                        maxLength={2048}
-                        placeholder="https://example.com/recipe"
-                        value={field.state.value ?? ""}
-                        onBlur={field.handleBlur}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
-                        aria-invalid={invalid}
-                        aria-describedby={
-                          invalid ? "source-url-error" : undefined
-                        }
-                      />
-                      </div>
-                      {invalid ? (
-                        <p
-                          id="source-url-error"
-                          className="mt-2 text-sm text-destructive"
-                        >
-                          Enter a valid public recipe URL.
-                        </p>
-                      ) : null}
-                    </>
-                  );
-                }}
-              </form.Field>
-            </div>
+              <div>
+                <form.Field name="sourceUrl">
+                  {(field) => {
+                    const invalid =
+                      Boolean(field.state.value?.trim()) &&
+                      !RecipeUrlSchema.safeParse(field.state.value).success;
+                    return (
+                      <>
+                        <label htmlFor={field.name} className="font-bold">
+                          Source URL (optional)
+                        </label>
+                        <div className="mt-2">
+                          <Input
+                            size="lg"
+                            type="url"
+                            id={field.name}
+                            name={field.name}
+                            maxLength={2048}
+                            placeholder="https://example.com/recipe"
+                            value={field.state.value ?? ""}
+                            onBlur={field.handleBlur}
+                            onChange={(event) =>
+                              field.handleChange(event.target.value)
+                            }
+                            aria-invalid={invalid}
+                            aria-describedby={
+                              invalid ? "source-url-error" : undefined
+                            }
+                          />
+                        </div>
+                        {invalid ? (
+                          <p
+                            id="source-url-error"
+                            className="mt-2 text-sm text-destructive"
+                          >
+                            Enter a valid public recipe URL.
+                          </p>
+                        ) : null}
+                      </>
+                    );
+                  }}
+                </form.Field>
+              </div>
 
               <div>
                 <form.Field name="categories">
@@ -822,11 +824,7 @@ const RecipeForm = ({
       <form.Subscribe<boolean> selector={({ isDirty }) => isDirty}>
         {renderBeforeForm}
       </form.Subscribe>
-      <FieldSet
-        disabled={isLoading}
-        aria-label="Recipe details"
-        className="min-w-0"
-      >
+      <FieldSet disabled={isLoading} aria-label="Recipe details">
         {recipeForm}
       </FieldSet>
     </>
