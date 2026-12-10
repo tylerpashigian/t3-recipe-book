@@ -5,7 +5,7 @@ import React from "react";
 import Head from "next/head";
 import { useForm } from "@tanstack/react-form";
 
-import { Combobox, type OptionType } from "~/components/UI/combobox";
+import { Combobox, type OptionType } from "@forked/ui/combobox";
 import WithNavBar from "~/components/navigation/with-navbar";
 import RecipeTable from "~/components/recipe/recipe-table";
 import { toFirstLetterUppercase } from "~/utils/string";

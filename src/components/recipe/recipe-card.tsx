@@ -3,10 +3,10 @@ import React from "react";
 import Link from "next/link";
 import { IoHeart } from "react-icons/io5";
 import { Clock, Users } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import type { RecipeSummary } from "~/models/recipe";
 
-import { Badge } from "~/components/UI/badge";
+import { Badge } from "@forked/ui/badge";
 
 export const RecipeCard = ({ recipe }: { recipe: RecipeSummary }) => {
   const totalTime = +(recipe.prepTime ?? 0) + +(recipe.cookTime ?? 0);

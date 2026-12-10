@@ -3,14 +3,14 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from "~/components/UI/dialog";
+} from "@forked/ui/dialog";
 import {
   Drawer,
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
   DrawerTitle,
-} from "~/components/UI/drawer";
+} from "@forked/ui/drawer";
 import { useMediaQuery } from "usehooks-ts";
 
 const IngredientPopover = ({

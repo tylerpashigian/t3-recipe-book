@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
-import { cn } from "~/lib/utils";
+import { cn } from "./utils";
 import { type ComponentProps, withoutStyleOverrides } from "./component-props";
 
 const Popover = PopoverPrimitive.Root;

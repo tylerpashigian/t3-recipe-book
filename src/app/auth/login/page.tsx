@@ -8,11 +8,11 @@ import { getProviders, signIn } from "next-auth/react";
 import toast from "react-hot-toast";
 import { useForm } from "@tanstack/react-form";
 
-import Separator from "~/components/UI/separator";
+import Separator from "@forked/ui/separator";
 import WithNavBar from "~/components/navigation/with-navbar";
-import { Button } from "~/components/UI/button";
-import { Input } from "~/components/UI/input";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
+import { Button } from "@forked/ui/button";
+import { Input } from "@forked/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import { AuthFormModel } from "~/models/user";
 import { getLoginRedirectUrl } from "~/utils/login-redirect";
 

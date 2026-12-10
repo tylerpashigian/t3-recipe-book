@@ -8,11 +8,11 @@ import { Search, X } from "lucide-react";
 import { useRecipes } from "~/hooks/data/recipes";
 import { useRecipe } from "~/hooks/data/recipe";
 import WithNavBar from "~/components/navigation/with-navbar";
-import { Input } from "~/components/UI/input";
-import { Combobox, type OptionType } from "~/components/UI/combobox";
+import { Input } from "@forked/ui/input";
+import { Combobox, type OptionType } from "@forked/ui/combobox";
 import { categoryToOption } from "~/models/mappings/recipe";
 import RecipeTable from "~/components/recipe/recipe-table";
-import { Button, ButtonLink } from "~/components/UI/button";
+import { Button, ButtonLink } from "@forked/ui/button";
 
 const Recipes = () => {
   const [query, setQuery] = useState("");

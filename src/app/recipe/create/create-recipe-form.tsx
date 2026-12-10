@@ -18,9 +18,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "~/components/UI/alert-dialog";
-import { Button } from "~/components/UI/button";
-import { Input } from "~/components/UI/input";
+} from "@forked/ui/alert-dialog";
+import { Button } from "@forked/ui/button";
+import { Input } from "@forked/ui/input";
 import { api } from "~/trpc/react";
 
 const resetDateFormat = new Intl.DateTimeFormat(undefined, {

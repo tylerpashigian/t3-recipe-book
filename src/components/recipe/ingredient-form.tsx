@@ -8,10 +8,10 @@ import { type IngredientSummary } from "~/models/ingredient";
 import { formatFraction } from "~/utils/conversions";
 import { formatIngredientAmount } from "./utils/ingredient-display";
 import { toFirstLetterUppercase } from "../../utils/string";
-import { BadgeButton } from "../UI/badge";
-import { Button } from "../UI/button";
-import { Combobox } from "../UI/combobox";
-import { Input } from "../UI/input";
+import { BadgeButton } from "@forked/ui/badge";
+import { Button } from "@forked/ui/button";
+import { Combobox } from "@forked/ui/combobox";
+import { Input } from "@forked/ui/input";
 import IngredientUnitField from "./ingredient-unit-field";
 
 const IngredientForm = ({

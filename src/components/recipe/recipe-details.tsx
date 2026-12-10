@@ -4,10 +4,10 @@ import { useSession } from "next-auth/react";
 import { Calculator, Clock, Users } from "lucide-react";
 
 import LikeButton from "~/components/recipe/like-button";
-import Separator from "~/components/UI/separator";
-import { Button, ButtonLink } from "~/components/UI/button";
-import { Badge } from "~/components/UI/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
+import Separator from "@forked/ui/separator";
+import { Button, ButtonLink } from "@forked/ui/button";
+import { Badge } from "@forked/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import { formatIngredientAmount } from "~/components/recipe/utils/ingredient-display";
 import { type Recipe, type Author } from "~/models/recipe";
 import { formatFraction } from "~/utils/conversions";

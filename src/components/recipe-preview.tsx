@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { Card } from "~/components/UI/card";
+import { Card } from "@forked/ui/card";
 import { Section } from "~/components/landing/section";
 import RecipeDetails from "./recipe/recipe-details";
 import { type Recipe } from "~/models/recipe";

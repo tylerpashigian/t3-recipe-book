@@ -5,9 +5,9 @@ import { IoClose } from "react-icons/io5";
 import { MdOutlineEdit } from "react-icons/md";
 import toast from "react-hot-toast";
 
-import { Button } from "~/components/UI/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
-import { Input } from "~/components/UI/input";
+import { Button } from "@forked/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
+import { Input } from "@forked/ui/input";
 import {
   type IngredientFormModel,
   type IngredientSummary,

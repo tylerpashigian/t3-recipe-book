@@ -6,13 +6,13 @@ import { useForm } from "@tanstack/react-form";
 import { IoClose } from "react-icons/io5";
 import { Plus } from "lucide-react";
 
-import { Button } from "~/components/UI/button";
-import { FieldSet } from "~/components/UI/field";
-import { Input } from "~/components/UI/input";
-import Separator from "~/components/UI/separator";
-import { Combobox, type OptionType } from "~/components/UI/combobox";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
-import { Textarea } from "../UI/textarea";
+import { Button } from "@forked/ui/button";
+import { FieldSet } from "@forked/ui/field";
+import { Input } from "@forked/ui/input";
+import Separator from "@forked/ui/separator";
+import { Combobox, type OptionType } from "@forked/ui/combobox";
+import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
+import { Textarea } from "@forked/ui/textarea";
 import { RecipeUrlSchema } from "~/server/api/models/recipe-url";
 import { type IngredientSummary } from "~/models/ingredient";
 import type {

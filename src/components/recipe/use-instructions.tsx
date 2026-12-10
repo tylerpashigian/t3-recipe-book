@@ -5,7 +5,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "~/components/UI/popover";
+} from "@forked/ui/popover";
 import { type Ingredient } from "~/models/ingredient";
 import { type Recipe } from "~/models/recipe";
 import { formatIngredientAmount } from "./utils/ingredient-display";

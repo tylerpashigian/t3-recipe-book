@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "~/lib/utils";
-import { Label } from "~/components/UI/label";
-import { Separator } from "~/components/UI/separator";
+import { cn } from "./utils";
+import { Label } from "./label";
+import { Separator } from "./separator";
 import { type ComponentProps, withoutStyleOverrides } from "./component-props";
 
 function FieldSet({

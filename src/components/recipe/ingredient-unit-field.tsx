@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 
 import { ingredientUnits } from "~/utils/ingredient-units";
-import { BadgeButton } from "../UI/badge";
-import { Input } from "../UI/input";
+import { BadgeButton } from "@forked/ui/badge";
+import { Input } from "@forked/ui/input";
 
 const IngredientUnitField = ({
   value,

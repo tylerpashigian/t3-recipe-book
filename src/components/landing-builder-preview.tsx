@@ -3,9 +3,9 @@
 import { Clock, Users } from "lucide-react";
 import { IoHeart } from "react-icons/io5";
 
-import { Badge } from "~/components/UI/badge";
-import { Combobox, type OptionType } from "~/components/UI/combobox";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
+import { Badge } from "@forked/ui/badge";
+import { Combobox, type OptionType } from "@forked/ui/combobox";
+import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import type { RecipeSummary } from "~/models/recipe";
 
 const previewIngredients: OptionType[] = [

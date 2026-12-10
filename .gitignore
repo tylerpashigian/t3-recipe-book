@@ -44,3 +44,7 @@ yarn-error.log*
 
 # Codex Docs
 docs/
+
+# Turborepo and workspace dependencies
+.turbo/
+**/node_modules/

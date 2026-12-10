@@ -1,4 +1,4 @@
-import { type OptionType } from "~/components/UI/combobox";
+import { type OptionType } from "@forked/ui/combobox";
 import {
   type FullRecipe,
   type Recipe,

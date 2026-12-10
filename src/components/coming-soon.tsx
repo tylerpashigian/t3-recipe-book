@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ButtonLink } from "./UI/button";
+import { ButtonLink } from "@forked/ui/button";
 
 const ComingSoon = () => {
   return (

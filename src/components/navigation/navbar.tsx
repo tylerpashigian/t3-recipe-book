@@ -10,15 +10,15 @@ import { type Session } from "next-auth";
 
 import { FaUser } from "react-icons/fa6";
 import NavbarStatic from "./navbar-static";
-import { Button, ButtonLink } from "~/components/UI/button";
+import { Button, ButtonLink } from "@forked/ui/button";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "~/components/UI/sheet";
-import { Avatar, AvatarFallback, AvatarImage } from "~/components/UI/avatar";
+} from "@forked/ui/sheet";
+import { Avatar, AvatarFallback, AvatarImage } from "@forked/ui/avatar";
 import { cn } from "~/lib/utils";
 
 type Props = {

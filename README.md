@@ -1,5 +1,7 @@
 # Forked Recipe Book
 
+The app lives at the repository root. Shared design system components live in the `@forked/ui` workspace package under `packages/ui` and are imported through its component exports, such as `@forked/ui/button`. The app’s Tailwind configuration scans that package and supplies its design tokens. `pnpm dev`, `pnpm lint`, and `pnpm build` run the corresponding Turborepo tasks.
+
 This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
 
 ## Local database

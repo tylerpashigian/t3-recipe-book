@@ -7,9 +7,9 @@ import { FaUser } from "react-icons/fa6";
 import { api } from "~/trpc/server";
 import WithNavBar from "~/components/navigation/with-navbar";
 import RecipeTable from "~/components/recipe/recipe-table";
-import { Card, CardContent } from "~/components/UI/card";
-import { Avatar, AvatarFallback, AvatarImage } from "~/components/UI/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/UI/tabs";
+import { Card, CardContent } from "@forked/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@forked/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@forked/ui/tabs";
 
 type Props = {
   params: Promise<{ id: string }>;

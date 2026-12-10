@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { type ComponentProps, withoutStyleOverrides } from "./component-props";
-import { cn } from "~/lib/utils";
+import { cn } from "./utils";
 
 const inputVariants = cva(
   "flex h-10 w-full rounded-md bg-background px-3 py-2 text-base md:text-sm file:border-0 file:bg-transparent file:text-base md:file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",

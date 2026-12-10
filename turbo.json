@@ -1,0 +1,25 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "//#build:app": {
+      "dependsOn": [
+        "@forked/ui#typecheck"
+      ],
+      "cache": false,
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    },
+    "//#dev:app": {
+      "cache": false,
+      "persistent": true
+    },
+    "//#lint:app": {
+      "cache": false
+    },
+    "typecheck": {
+      "outputs": []
+    }
+  }
+}
