@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { type useForm } from "@tanstack/react-form";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import { IoClose } from "react-icons/io5";
 import { MdOutlineEdit } from "react-icons/md";
 import toast from "react-hot-toast";
@@ -12,7 +12,11 @@ import {
   type IngredientFormModel,
   type IngredientSummary,
 } from "~/models/ingredient";
-import { type RecipeFormModel } from "~/models/recipe";
+import {
+  maxIngredientSections,
+  maxRecipeIngredients,
+  type RecipeFormModel,
+} from "~/models/recipe";
 import { toFirstLetterUppercase } from "~/utils/string";
 import IngredientForm from "./ingredient-form";
 import IngredientPopover from "./ingredient-popover";
@@ -35,6 +39,16 @@ export function ingredientSectionIssues(
   catalogNames: ReadonlyMap<string, string>,
 ) {
   const issues: string[] = [];
+  if (ingredients.length > maxRecipeIngredients) {
+    issues.push(
+      `Remove ingredients to stay within the limit of ${maxRecipeIngredients} per recipe.`,
+    );
+  }
+  if (ingredientSections.length > maxIngredientSections) {
+    issues.push(
+      `Remove ingredient sections to stay within the limit of ${maxIngredientSections} per recipe.`,
+    );
+  }
   const sectionNames = new Map(
     ingredientSections.map(({ id, name }) => [id, normalizeName(name)]),
   );
@@ -135,6 +149,28 @@ export default function RecipeIngredientSections({
     } else {
       removeIngredient(editor.index);
     }
+    setEditor(null);
+  }
+
+  function applyIngredientEdit() {
+    if (!editor) return;
+    const { index, original } = editor;
+    const ingredient = form.state.values.ingredients[index];
+    if (
+      ingredient?.suggestedIngredientId &&
+      original &&
+      (ingredient.ingredientId !== original.ingredientId ||
+        ingredient.newIngredientName !== original.newIngredientName ||
+        ingredient.quantity !== original.quantity ||
+        ingredient.unit !== original.unit ||
+        ingredient.notes !== original.notes)
+    ) {
+      form.setFieldValue(
+        `ingredients[${index}].suggestedIngredientId`,
+        undefined,
+      );
+    }
+    setIsEditorOpen(false);
     setEditor(null);
   }
 
@@ -258,67 +294,29 @@ export default function RecipeIngredientSections({
                             className="space-y-2"
                             key={ingredient.lineId ?? index}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0 space-y-1 break-words text-sm text-forked-secondary-foreground">
-                                <p className="font-medium text-foreground">
-                                  {name}
-                                  {quantity ? ` (${quantity})` : null}
-                                </p>
-                                {ingredient.notes?.trim() ? (
-                                  <p className="whitespace-pre-wrap text-xs text-muted-foreground">
-                                    {ingredient.notes}
-                                  </p>
-                                ) : null}
-                                {showOriginalLines &&
-                                ingredient.originalLine ? (
-                                  <p className="text-xs text-muted-foreground">
-                                    Original: {ingredient.originalLine}
-                                  </p>
-                                ) : null}
-                                {needsMatch ? (
-                                  <p className="font-semibold text-destructive">
-                                    Needs match
-                                  </p>
-                                ) : ingredient.newIngredientName ? (
-                                  <p>Add on save</p>
-                                ) : ingredient.ingredientId ===
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="min-w-0 break-words text-sm font-medium text-foreground">
+                                {name}
+                                {quantity ? ` (${quantity})` : null}
+                                {ingredient.ingredientId &&
+                                ingredient.ingredientId ===
                                   ingredient.suggestedIngredientId ? (
-                                  <p>Suggested match</p>
+                                  <>
+                                    {" "}
+                                    <span
+                                      role="img"
+                                      aria-label="Recommendation"
+                                      title="Recommendation"
+                                      className="inline-block align-middle text-muted-foreground"
+                                    >
+                                      <Sparkles
+                                        aria-hidden="true"
+                                        className="h-3.5 w-3.5"
+                                      />
+                                    </span>
+                                  </>
                                 ) : null}
-                                {ingredient.alternativeIngredientIds?.map(
-                                  (id) => {
-                                    const alternative = catalogNames.get(id);
-                                    if (
-                                      !alternative ||
-                                      id === ingredient.ingredientId
-                                    )
-                                      return null;
-                                    return (
-                                      <Button
-                                        key={id}
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() =>
-                                          void form.replaceFieldValue(
-                                            "ingredients",
-                                            index,
-                                            {
-                                              ...ingredient,
-                                              ingredientId: id,
-                                              newIngredientName: undefined,
-                                              name: alternative,
-                                            },
-                                          )
-                                        }
-                                      >
-                                        Use{" "}
-                                        {toFirstLetterUppercase(alternative)}
-                                      </Button>
-                                    );
-                                  },
-                                )}
-                              </div>
+                              </p>
                               <div className="flex shrink-0">
                                 <Button
                                   type="button"
@@ -342,6 +340,61 @@ export default function RecipeIngredientSections({
                                   <IoClose aria-hidden="true" />
                                 </Button>
                               </div>
+                            </div>
+                            {ingredient.notes?.trim() ? (
+                              <p className="whitespace-pre-wrap break-words text-xs text-muted-foreground">
+                                {ingredient.notes}
+                              </p>
+                            ) : null}
+                            {showOriginalLines && ingredient.originalLine ? (
+                              <p className="break-words text-xs text-muted-foreground">
+                                Original: {ingredient.originalLine}
+                              </p>
+                            ) : null}
+                            {needsMatch ? (
+                              <p className="text-sm font-semibold text-destructive">
+                                Needs match
+                              </p>
+                            ) : ingredient.newIngredientName ? (
+                              <p className="text-sm text-forked-secondary-foreground">
+                                Add on save
+                              </p>
+                            ) : null}
+                            <div className="flex flex-wrap gap-2 empty:hidden">
+                              {ingredient.alternativeIngredientIds?.map(
+                                (id) => {
+                                  const alternative = catalogNames.get(id);
+                                  if (
+                                    !alternative ||
+                                    id === ingredient.ingredientId
+                                  )
+                                    return null;
+                                  return (
+                                    <Button
+                                      key={id}
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      className="min-h-9 h-auto max-w-full whitespace-normal py-1.5"
+                                      onClick={() =>
+                                        void form.replaceFieldValue(
+                                          "ingredients",
+                                          index,
+                                          {
+                                            ...ingredient,
+                                            ingredientId: id,
+                                            suggestedIngredientId: undefined,
+                                            newIngredientName: undefined,
+                                            name: alternative,
+                                          },
+                                        )
+                                      }
+                                    >
+                                      Use {toFirstLetterUppercase(alternative)}
+                                    </Button>
+                                  );
+                                },
+                              )}
                             </div>
                             {sections.length > 1 ? (
                               <label className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -423,10 +476,7 @@ export default function RecipeIngredientSections({
           allIngredients={allIngredients}
           i={editor?.index ?? null}
           form={form}
-          onEditIngredient={() => {
-            setIsEditorOpen(false);
-            setEditor(null);
-          }}
+          onEditIngredient={applyIngredientEdit}
         />
       </IngredientPopover>
     </>

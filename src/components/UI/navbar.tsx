@@ -5,7 +5,7 @@
  * @see https://v0.dev/t/plBYy1Gcqzx
  */
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { type Session } from "next-auth";
 
@@ -20,6 +20,7 @@ import {
   SheetTrigger,
 } from "./sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/UI/avatar";
+import { useViewportPosition } from "~/hooks/use-viewport-position";
 import { cn } from "~/lib/utils";
 
 type Props = {
@@ -105,76 +106,72 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
 const Navbar = () => {
   const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const isScrolled = window.scrollY > 10;
-      if (isScrolled !== scrolled) {
-        setScrolled(isScrolled);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [scrolled]);
+  const { ref: scrollMarker, isAbove: scrolled } = useViewportPosition();
 
   return (
-    <div
-      className={cn(
-        "fixed left-0 right-0 top-0 z-50 transition-all duration-300 ease-in-out",
-        scrolled ? "mt-4 px-4 sm:px-6 lg:px-8" : "mt-0 px-0",
-      )}
-    >
-      <header
+    <>
+      <div
+        ref={scrollMarker}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 h-[10px] w-px"
+      />
+      <div
         className={cn(
-          "flex w-full justify-between border-b p-2 transition-all duration-300 ease-in-out",
-          scrolled
-            ? "mx-auto rounded-xl border bg-background/70 shadow-lg backdrop-blur-sm"
-            : "w-full rounded-none border-b bg-background",
+          "fixed left-0 right-0 top-0 z-50 transition-all duration-300 ease-in-out",
+          scrolled ? "mt-4 px-4 sm:px-6 lg:px-8" : "mt-0 px-0",
         )}
       >
-        <NavbarStatic />
-        <div className="flex gap-2">
-          {!!session && (
-            <Button asChild>
-              <Link href={"/recipe/create"}>Create Recipe</Link>
-            </Button>
+        <header
+          className={cn(
+            "flex w-full justify-between border-b p-2 transition-all duration-300 ease-in-out",
+            scrolled
+              ? "frosted-bar mx-auto"
+              : "w-full rounded-none border-b bg-background",
           )}
-          <Sheet open={isOpen} onOpenChange={() => setIsOpen((prev) => !prev)}>
-            <SheetTrigger asChild>
-              <Button>
-                {session ? (
-                  <div>
-                    <FaUser />
-                    <span className="sr-only">Toggle user menu</span>
-                  </div>
-                ) : (
-                  <>Login</>
-                )}
+        >
+          <NavbarStatic />
+          <div className="flex gap-2">
+            {!!session && (
+              <Button asChild>
+                <Link href={"/recipe/create"}>Create Recipe</Link>
               </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader>
-                <SheetTitle>
-                  <div className="flex items-center gap-1 text-lg font-semibold">
-                    <img
-                      src="/forked-logo.png"
-                      alt="Logo"
-                      className="h-6 w-6"
-                    />
-                    <span>Forked</span>
-                  </div>
-                </SheetTitle>
-              </SheetHeader>
-              <AuthShowcase setIsDrawerOpen={setIsOpen} session={session} />
-            </SheetContent>
-          </Sheet>
-        </div>
-      </header>
-    </div>
+            )}
+            <Sheet
+              open={isOpen}
+              onOpenChange={() => setIsOpen((prev) => !prev)}
+            >
+              <SheetTrigger asChild>
+                <Button>
+                  {session ? (
+                    <div>
+                      <FaUser />
+                      <span className="sr-only">Toggle user menu</span>
+                    </div>
+                  ) : (
+                    <>Login</>
+                  )}
+                </Button>
+              </SheetTrigger>
+              <SheetContent>
+                <SheetHeader>
+                  <SheetTitle>
+                    <div className="flex items-center gap-1 text-lg font-semibold">
+                      <img
+                        src="/forked-logo.png"
+                        alt="Logo"
+                        className="h-6 w-6"
+                      />
+                      <span>Forked</span>
+                    </div>
+                  </SheetTitle>
+                </SheetHeader>
+                <AuthShowcase setIsDrawerOpen={setIsOpen} session={session} />
+              </SheetContent>
+            </Sheet>
+          </div>
+        </header>
+      </div>
+    </>
   );
 };
 

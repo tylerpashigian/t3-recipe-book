@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { useForm } from "@tanstack/react-form";
 import { IoClose } from "react-icons/io5";
 import { Plus } from "lucide-react";
 
+import { useViewportPosition } from "~/hooks/use-viewport-position";
 import { Button } from "~/components/UI/button";
 import { FieldSet } from "~/components/UI/field";
 import { Input } from "~/components/UI/input";
@@ -36,6 +37,7 @@ type Props = {
   recipe?: Recipe;
   draft?: RecipeFormModel;
   isLoading?: boolean;
+  isOpeningRecipe?: boolean;
   renderBeforeForm?: (isDirty: boolean) => ReactNode;
   onSubmit?: (recipe: RecipeFormModel) => Promise<void> | void;
   onCancel?: () => Promise<void> | void;
@@ -102,11 +104,18 @@ const RecipeForm = ({
   allIngredients = [],
   categories = [],
   isLoading = false,
+  isOpeningRecipe = false,
   renderBeforeForm,
   onSubmit,
   onCancel,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+  // Account for the fixed navbar when the top save action scrolls behind it.
+  const { ref: topSaveAction, isAbove: showSaveFooter } =
+    useViewportPosition(80);
+  const { ref: formEnd, isVisible: atFormEnd } = useViewportPosition();
+  const saveIssuesId = useId();
+
   const catalogNames = new Map(
     allIngredients.map(({ id, name }) => [id, name]),
   );
@@ -122,7 +131,7 @@ const RecipeForm = ({
     if (recipeIssues(value, catalogNames).length) return;
     try {
       await onSubmit?.(value);
-      form.reset();
+      if (recipe) form.reset();
     } catch (error) {
       console.log(error);
     }
@@ -147,6 +156,79 @@ const RecipeForm = ({
       : undefined;
   };
 
+  const renderSaveAction = (docked: boolean) => (
+    <form.Subscribe>
+      {({ canSubmit, isSubmitting, isTouched, isDirty, values }) => {
+        const announce = docked || !showSaveFooter;
+        const issues = isOpeningRecipe
+          ? []
+          : recipeIssues(values, catalogNames);
+        const showIssues = (Boolean(draft) || isTouched) && issues.length > 0;
+        const action = isOpeningRecipe ? (
+          <p
+            role={announce ? "status" : undefined}
+            className="py-2 text-sm text-foreground"
+          >
+            Recipe saved. Opening…
+          </p>
+        ) : (
+          <Button
+            type="submit"
+            className={docked ? "w-full sm:w-auto" : undefined}
+            disabled={
+              isLoading ||
+              !canSubmit ||
+              isSubmitting ||
+              (!draft && (!isTouched || !isDirty)) ||
+              isOpen ||
+              issues.length > 0
+            }
+          >
+            {isSubmitting ? submitLabels.pending : submitLabels.idle}
+          </Button>
+        );
+
+        if (docked) {
+          return (
+            <div className="grid items-center gap-2 sm:flex sm:justify-between sm:gap-4">
+              {showIssues ? (
+                <div
+                  className="min-w-0 text-sm text-destructive"
+                  aria-live="polite"
+                >
+                  <p>{issues[0]}</p>
+                  {issues.length > 1 ? (
+                    <a className="underline" href={`#${saveIssuesId}`}>
+                      View all {issues.length} issues
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="sm:ml-auto sm:shrink-0">{action}</div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <div ref={topSaveAction}>{action}</div>
+            {showIssues ? (
+              <ul
+                id={saveIssuesId}
+                className="scroll-mt-24 text-sm text-destructive"
+                aria-live={announce ? "polite" : undefined}
+              >
+                {issues.map((issue) => (
+                  <li key={issue}>{issue}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        );
+      }}
+    </form.Subscribe>
+  );
+
   const recipeForm = (
     <form
       onSubmit={(event) => {
@@ -158,7 +240,7 @@ const RecipeForm = ({
       }}
       className="w-full space-y-2"
     >
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="relative mx-auto max-w-6xl space-y-6">
         <div className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-forked-accent">
@@ -178,38 +260,7 @@ const RecipeForm = ({
                 <>Cancel</>
               </Button>
             )}
-            <form.Subscribe>
-              {({ canSubmit, isSubmitting, isTouched, isDirty, values }) => {
-                const issues = recipeIssues(values, catalogNames);
-                return (
-                  <div className="flex flex-col items-start gap-2 sm:items-end">
-                    <Button
-                      type="submit"
-                      disabled={
-                        isLoading ||
-                        !canSubmit ||
-                        isSubmitting ||
-                        (!draft && (!isTouched || !isDirty)) ||
-                        isOpen ||
-                        Boolean(issues.length)
-                      }
-                    >
-                      {isSubmitting ? submitLabels.pending : submitLabels.idle}
-                    </Button>
-                    {(Boolean(draft) || isTouched) && issues.length > 0 ? (
-                      <ul
-                        className="text-sm text-destructive"
-                        aria-live="polite"
-                      >
-                        {issues.map((issue) => (
-                          <li key={issue}>{issue}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </div>
-                );
-              }}
-            </form.Subscribe>
+            {renderSaveAction(false)}
           </div>
         </div>
 
@@ -578,6 +629,7 @@ const RecipeForm = ({
                         Instructions
                       </CardTitle>
                       <Button
+                        size="icon"
                         disabled={field.state.meta.errors?.length > 0}
                         variant="ghost"
                         onClick={(e) => {
@@ -625,6 +677,7 @@ const RecipeForm = ({
                                 </form.Field>
                                 <Button
                                   variant={"ghost"}
+                                  size="icon"
                                   onClick={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
@@ -664,6 +717,7 @@ const RecipeForm = ({
                                   <div className="space-y-4">
                                     <div className="flex justify-end">
                                       <Button
+                                        size="icon"
                                         variant="ghost"
                                         onClick={(e) => {
                                           e.preventDefault();
@@ -705,6 +759,7 @@ const RecipeForm = ({
                                                     </p>
                                                     <Button
                                                       variant={"ghost"}
+                                                      size="icon"
                                                       onClick={(e) => {
                                                         e.preventDefault();
                                                         e.stopPropagation();
@@ -779,6 +834,22 @@ const RecipeForm = ({
             </form.Field>
           </div>
         </div>
+        {showSaveFooter ? (
+          <div className="pointer-events-none sticky bottom-0 z-30 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <div
+              className={`pointer-events-auto p-2 transition duration-300 ease-in-out motion-reduce:transition-none ${
+                atFormEnd ? "border border-transparent" : "frosted-bar"
+              }`}
+            >
+              {renderSaveAction(true)}
+            </div>
+          </div>
+        ) : null}
+        <div
+          ref={formEnd}
+          aria-hidden="true"
+          className="absolute bottom-0 h-px w-px"
+        />
       </div>
     </form>
   );

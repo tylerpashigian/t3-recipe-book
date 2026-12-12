@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { maxIngredientSections, maxRecipeIngredients } from "~/models/recipe";
 import { type inferRouterOutputs } from "@trpc/server";
 
 import {
@@ -71,8 +72,11 @@ export const RecipeSchemaRequest = BaseRecipeSchema.extend({
         .min(1, "Add at least one step to each section."),
     }),
   ),
-  ingredients: z.array(IngredientSchemaRequest).max(150),
-  ingredientSections: z.array(IngredientSectionSchema).min(1).max(150),
+  ingredients: z.array(IngredientSchemaRequest).max(maxRecipeIngredients),
+  ingredientSections: z
+    .array(IngredientSectionSchema)
+    .min(1)
+    .max(maxIngredientSections),
   authorId: z.string(),
   servings: optionalWholeNumber,
   prepTime: optionalWholeNumber,

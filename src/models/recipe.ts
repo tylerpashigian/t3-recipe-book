@@ -1,5 +1,8 @@
 import { type IngredientFormModel, type Ingredient } from "./ingredient";
 
+export const maxRecipeIngredients = 150;
+export const maxIngredientSections = 150;
+
 export type FullRecipe = {
   recipe: Recipe;
   author: Author;

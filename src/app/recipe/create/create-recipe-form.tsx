@@ -32,7 +32,8 @@ const resetDateFormat = new Intl.DateTimeFormat(undefined, {
 
 export default function CreateRecipeForm({ userId }: { userId: string }) {
   const router = useRouter();
-  const { create, isLoading, categories, allIngredients } = useRecipe();
+  const { create, isLoading, isCreated, categories, allIngredients } =
+    useRecipe();
   const [importUrl, setImportUrl] = useState("");
   const [isImportConfirmationOpen, setIsImportConfirmationOpen] =
     useState(false);
@@ -45,24 +46,23 @@ export default function CreateRecipeForm({ userId }: { userId: string }) {
   });
   const preview = importer.data;
   const recipeUrl = importUrl.trim();
-  const canImport = Boolean(recipeUrl) && !importer.isPending && !isLoading;
+  const isFormBusy = isLoading || importer.isPending || isCreated;
+  const canImport = Boolean(recipeUrl) && !isFormBusy;
 
   const createHandler = async (recipeToCreate: RecipeFormModel) => {
-    if (!recipeToCreate.name || !userId) return;
-
-    const createRecipe = create(recipeToCreate, userId, {
-      importReceiptId: preview?.receiptId,
-      onSuccess: (newRecipe) =>
-        newRecipe.recipe.id && router.push(`/recipe/${newRecipe.recipe.id}`),
-    });
+    if (!recipeToCreate.name || !userId || isFormBusy) return;
 
     try {
-      await toast.promise(createRecipe, {
-        error: (error: unknown) =>
-          error instanceof Error ? error.message : "Failed to create recipe.",
-        loading: "Creating recipe",
-        success: "Recipe created",
-      });
+      const { recipe } = await toast.promise(
+        create(recipeToCreate, userId, { importReceiptId: preview?.receiptId }),
+        {
+          error: (error: unknown) =>
+            error instanceof Error ? error.message : "Failed to create recipe.",
+          loading: "Creating recipe",
+          success: "Recipe created",
+        },
+      );
+      router.push(`/recipe/${recipe.id}`);
     } finally {
       if (preview) void refreshUsage();
     }
@@ -74,8 +74,11 @@ export default function CreateRecipeForm({ userId }: { userId: string }) {
         <Button
           type="button"
           variant="secondary"
-          onClick={() => importer.reset()}
-          disabled={isLoading}
+          onClick={() => {
+            if (isDirty) setIsImportConfirmationOpen(true);
+            else importer.reset();
+          }}
+          disabled={isFormBusy}
         >
           Discard preview
         </Button>
@@ -156,7 +159,8 @@ export default function CreateRecipeForm({ userId }: { userId: string }) {
           allIngredients={allIngredients}
           categories={categories}
           onSubmit={createHandler}
-          isLoading={isLoading || importer.isPending}
+          isLoading={isFormBusy}
+          isOpeningRecipe={isCreated}
           renderBeforeForm={renderImportPanel}
         />
         <AlertDialog
@@ -165,10 +169,13 @@ export default function CreateRecipeForm({ userId }: { userId: string }) {
         >
           <AlertDialogContent className="max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] overflow-y-auto rounded-xl motion-reduce:animate-none sm:max-w-md sm:rounded-xl">
             <AlertDialogHeader className="text-left">
-              <AlertDialogTitle>Replace your draft?</AlertDialogTitle>
+              <AlertDialogTitle>
+                {preview ? "Discard your preview?" : "Replace your draft?"}
+              </AlertDialogTitle>
               <AlertDialogDescription className="leading-relaxed">
-                Your unsaved recipe edits will be replaced when the import
-                preview is ready.
+                {preview
+                  ? "You’ll lose the imported recipe and any changes you’ve made to it."
+                  : "Your unsaved recipe edits will be replaced when the import preview is ready."}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="gap-2 sm:space-x-0">
@@ -176,10 +183,13 @@ export default function CreateRecipeForm({ userId }: { userId: string }) {
                 Keep editing
               </AlertDialogCancel>
               <AlertDialogAction
-                disabled={!canImport}
-                onClick={() => importer.mutate({ url: recipeUrl })}
+                disabled={preview ? isFormBusy : !canImport}
+                onClick={() => {
+                  if (preview) importer.reset();
+                  else importer.mutate({ url: recipeUrl });
+                }}
               >
-                Replace and import
+                {preview ? "Discard preview" : "Replace and import"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -49,6 +49,7 @@ type RecipeServiceType = {
   };
   create: {
     isCreating: boolean;
+    isCreated: boolean;
     createRecipe: (
       recipeToCreate: RecipeFormModel,
       authorId: string,
@@ -106,8 +107,11 @@ export const useRecipeService = (
 
   const { isPending: isUpdating, mutateAsync: update } =
     api.recipes.update.useMutation({});
-  const { isPending: isCreating, mutateAsync: create } =
-    api.recipes.create.useMutation({});
+  const {
+    isPending: isCreating,
+    isSuccess: isCreated,
+    mutateAsync: create,
+  } = api.recipes.create.useMutation({});
 
   const { isPending: isDeleting, mutateAsync: deleteRecipe } =
     api.recipes.delete.useMutation({});
@@ -242,6 +246,7 @@ export const useRecipeService = (
     },
     create: {
       isCreating,
+      isCreated,
       createRecipe,
     },
     delete: {
