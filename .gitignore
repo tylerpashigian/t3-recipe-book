@@ -9,12 +9,12 @@
 /coverage
 
 # database
-/prisma/db.sqlite
-/prisma/db.sqlite-journal
+/apps/web/prisma/db.sqlite
+/apps/web/prisma/db.sqlite-journal
 
 # next.js
-/.next/
-/out/
+.next/
+/apps/web/out/
 next-env.d.ts
 
 # production

@@ -7,6 +7,36 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      '@types/eslint':
+        specifier: ^8.44.2
+        version: 8.44.2
+      '@typescript-eslint/eslint-plugin':
+        specifier: ^6.5.0
+        version: 6.5.0(@typescript-eslint/parser@6.5.0)(eslint@8.48.0)(typescript@5.2.2)
+      '@typescript-eslint/parser':
+        specifier: ^6.5.0
+        version: 6.5.0(eslint@8.48.0)(typescript@5.2.2)
+      eslint:
+        specifier: ^8.48.0
+        version: 8.48.0
+      eslint-config-next:
+        specifier: ^15.2.0
+        version: 15.2.0(eslint@8.48.0)(typescript@5.2.2)
+      prettier:
+        specifier: ^3.0.3
+        version: 3.0.3
+      prettier-plugin-tailwindcss:
+        specifier: ^0.5.4
+        version: 0.5.4(prettier@3.0.3)
+      turbo:
+        specifier: ^2.5.0
+        version: 2.11.14
+      typescript:
+        specifier: ^5.2.2
+        version: 5.2.2
+
+  apps/web:
     dependencies:
       '@auth/prisma-adapter':
         specifier: 2.11.3
@@ -19,7 +49,7 @@ importers:
         version: 5.3.0
       '@forked/ui':
         specifier: workspace:*
-        version: link:packages/ui
+        version: link:../../packages/ui
       '@prisma/client':
         specifier: ^6.19.2
         version: 6.19.2(prisma@6.19.2)(typescript@5.2.2)
@@ -171,12 +201,6 @@ importers:
       postcss:
         specifier: ^8.4.29
         version: 8.4.29
-      prettier:
-        specifier: ^3.0.3
-        version: 3.0.3
-      prettier-plugin-tailwindcss:
-        specifier: ^0.5.4
-        version: 0.5.4(prettier@3.0.3)
       prisma:
         specifier: ^6.19.2
         version: 6.19.2(typescript@5.2.2)
@@ -189,9 +213,6 @@ importers:
       tsm:
         specifier: ^2.3.0
         version: 2.3.0
-      turbo:
-        specifier: ^2.5.0
-        version: 2.11.14
       typescript:
         specifier: ^5.2.2
         version: 5.2.2
