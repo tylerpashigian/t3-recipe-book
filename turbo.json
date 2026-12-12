@@ -18,6 +18,10 @@
     "VERCEL_*"
   ],
   "tasks": {
+    "test:integration": {
+      "cache": false,
+      "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*", "XDG_RUNTIME_DIR"]
+    },
     "test": {
       "dependsOn": ["^test"],
       "inputs": [

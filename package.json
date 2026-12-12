@@ -5,6 +5,8 @@
   "packageManager": "pnpm@8.15.5",
   "scripts": {
     "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "test:all": "turbo run test test:integration",
     "test:watch": "vitest watch",
     "test:ui": "pnpm --filter @forked/ui run test",
     "test:web": "pnpm --filter web run test",

@@ -25,6 +25,23 @@ Use Node 22.12+ on the 22.x line or Node 24 and run these commands from the work
 
 Colocate tests with their source files. The shared `vitest.config.mts` runs `*.test.ts` in Node and `*.test.tsx` in jsdom. Component tests get jest-dom matchers and automatic cleanup through `tests/setup.ts`. Import test APIs from `vitest`. To focus on one file, run `pnpm test:watch combobox`.
 
+## PostgreSQL integration tests
+
+Start [Docker Desktop](https://docs.docker.com/desktop/) (Linux containers) or Docker Engine. Run the following from the workspace root.
+
+```sh
+docker info
+pnpm test:integration
+```
+
+Use `pnpm test:all` for all suites. The regular `pnpm test` and `pnpm test:watch` commands stay Docker-free. Turbo always runs the integration task afresh.
+
+Testcontainers starts one temporary PostgreSQL 16 instance on a random port, applies the checked-in Prisma migrations and removes the instance afterward. You don't need an app environment file, local seed data, or a running Next.js server. The first run downloads PostgreSQL and the Ryuk cleanup helper. If Docker is unreachable, start the engine and check `docker info` from the same terminal. If the image download fails, try `docker pull postgres:16` to check registry access. Use `docker ps` to see running containers.
+
+Colocate `*.integration.test.ts` files with the web code. Call the tRPC router with an explicit session or guest context. These tests exercise middleware, validation and real database queries. HTTP, NextAuth sign-in and Next.js cache invalidation are outside their scope. Tests share a database and run sequentially. Each test creates its own records after the reset in `apps/web/tests/integration/setup.ts`. Include new independent tables in that reset.
+
+Pull requests targeting `main` or `develop` run separate Quality and Integration jobs on GitHub-hosted Ubuntu runners. Docker Engine is preinstalled and no deployment secrets are needed.
+
 ## Local database
 
 Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the app settings. With the example database URLs, `pnpm local:db` starts a named local Prisma Postgres instance when needed. Keep that terminal open and run the app in a second terminal. The command can also reuse a running local PostgreSQL database configured in `.env.local`. It applies checked-in migrations, generates Prisma Client, and runs the type-checked seed.
