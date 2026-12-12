@@ -25,14 +25,18 @@ export type NewOptionType = OptionType & { isNew?: boolean };
 interface ComboboxProps {
   options: Record<"value" | "label", string>[];
   selected: Record<"value" | "label", string>[];
-  onChange: (value: OptionType[]) => void;
+  onChange: (value: NewOptionType[]) => void;
   onBlur?: () => void;
   isMultiSelect?: boolean;
   allowsCustomValue?: boolean;
   className?: string;
   placeholder?: string;
   disabled?: boolean;
+  "aria-label"?: string;
 }
+
+const normalizeLabel = (label: string) =>
+  label.trim().replace(/\s+/g, " ").toLowerCase();
 
 const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
   (
@@ -45,6 +49,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       allowsCustomValue = false,
       className,
       disabled = false,
+      "aria-label": ariaLabel,
       ...props
     },
     ref,
@@ -56,32 +61,22 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       onChange(selected.filter((i) => i.value !== item.value));
     };
 
-    function searchArray(
-      query: string,
-      items: NewOptionType[],
-    ): NewOptionType[] {
-      const lowerQuery = query.toLowerCase();
-
-      return items.filter((item) =>
-        item.label.toLowerCase().includes(lowerQuery),
-      );
-    }
-
     const availableOptions: NewOptionType[] = React.useMemo(() => {
-      const customOption =
-        searchValue !== "" &&
-        allowsCustomValue &&
-        !options.some((option) => option.value === searchValue.toLowerCase())
-          ? {
-              label: searchValue,
-              value: searchValue.toLowerCase(),
-              isNew: true,
-            }
-          : null;
+      const label = searchValue.trim().replace(/\s+/g, " ");
+      const query = normalizeLabel(label);
+      const matches = options.filter((option) =>
+        normalizeLabel(option.label).includes(query),
+      );
 
-      const newOptions = customOption ? [...options, customOption] : options;
-      const filteredItems = searchArray(searchValue, newOptions);
-      return filteredItems;
+      if (
+        !allowsCustomValue ||
+        !query ||
+        matches.some((option) => normalizeLabel(option.label) === query)
+      ) {
+        return matches;
+      }
+
+      return [...matches, { label, value: query, isNew: true }];
     }, [options, searchValue, allowsCustomValue]);
 
     // on delete key press, remove last selected item
@@ -116,8 +111,10 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
         <PopoverTrigger asChild className={className}>
           <Button
             ref={ref}
+            type="button"
             variant="outline"
             role="combobox"
+            aria-label={ariaLabel}
             aria-expanded={open}
             className={`group w-full justify-between ${
               selected.length > 1 ? "h-full" : "h-10"
@@ -189,30 +186,11 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
               placeholder="Search ..."
             />
             <CommandList>
-              <CommandEmpty>
-                {allowsCustomValue ? (
-                  <p
-                    className="cursor-pointer p-1"
-                    onClick={() =>
-                      onChange([
-                        {
-                          label: searchValue,
-                          value: searchValue.toLowerCase(),
-                        },
-                      ])
-                    }
-                  >
-                    <span className="font-bold">Click to add: </span>
-                    {searchValue}
-                  </p>
-                ) : (
-                  <>No item found.</>
-                )}
-              </CommandEmpty>
+              <CommandEmpty>No item found.</CommandEmpty>
               <CommandGroup className="max-h-64 overflow-auto">
                 {availableOptions.map((option) => (
                   <CommandItem
-                    key={option.value}
+                    key={option.isNew ? `new-${option.value}` : option.value}
                     onSelect={() => {
                       onChange(
                         isMultiSelect
@@ -220,13 +198,13 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
                             ? selected.filter(
                                 (item) => item.value !== option.value,
                               )
-                            : [
-                                ...selected,
-                                { value: option.value, label: option.label },
-                              ]
-                          : [{ value: option.value, label: option.label }],
+                            : [...selected, option]
+                          : [option],
                       );
-                      !isMultiSelect && setOpen(false);
+                      if (!isMultiSelect) {
+                        setSearchValue("");
+                        setOpen(false);
+                      }
                     }}
                   >
                     <Check
