@@ -9,12 +9,12 @@
 /coverage
 
 # database
-/prisma/db.sqlite
-/prisma/db.sqlite-journal
+/apps/web/prisma/db.sqlite
+/apps/web/prisma/db.sqlite-journal
 
 # next.js
-/.next/
-/out/
+.next/
+/apps/web/out/
 next-env.d.ts
 
 # production
@@ -44,3 +44,7 @@ yarn-error.log*
 
 # Codex Docs
 docs/
+
+# Turborepo and workspace dependencies
+.turbo/
+**/node_modules/

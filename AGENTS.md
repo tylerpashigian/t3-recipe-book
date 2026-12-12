@@ -2,10 +2,10 @@
 
 ## Project Structure & Module Organization
 
-This is a T3-stack Next.js app using the App Router.
+This pnpm and Turborepo workspace contains a T3-stack Next.js App Router application in `apps/web` and the shared design system in `packages/ui/src`. The paths below are relative to `apps/web`.
 
 - `src/app`: routes, server actions, API route handlers (`api/*`), and page-level UI.
-- `src/components`: reusable UI and feature components (`UI/*`, `recipe/*`).
+- `src/components`: application-specific components, including `recipe/*`.
 - `src/server`: tRPC and auth server logic.
 - `src/models` and `src/service`: domain models and service-layer helpers.
 - `src/hooks`, `src/lib`, `src/utils`: shared client utilities.
@@ -14,10 +14,11 @@ This is a T3-stack Next.js app using the App Router.
 
 ## Build, Test, and Development Commands
 
-Use `pnpm` (lockfile and CI are configured for it).
+Use `pnpm` from the workspace root. Keep app environment files in `apps/web`.
 
 - `pnpm dev`: run local dev server with `.env.dev`.
 - `pnpm lint`: run Next.js + TypeScript ESLint rules.
+- `pnpm typecheck`: check the app and UI package.
 - `pnpm build`: create production build.
 - `pnpm start`: start built app (also loads `.env.dev`).
 - `pnpm scan`: run app plus React Scan profiler (`localhost:3000`).
@@ -54,7 +55,7 @@ Recent history favors short, imperative, sentence-case commit messages (for exam
 ## Security & Configuration Tips
 
 - Never commit secrets; use `.env`/`.env.dev` and keep `.env.example` updated.
-- Review auth and API changes carefully in `src/app/api`, `src/server/auth`, and `src/server/api`.
+- Review auth and API changes carefully under `apps/web/src/app/api`, `apps/web/src/server/auth`, and `apps/web/src/server/api`.
 
 ## Plan Mode
 

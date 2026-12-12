@@ -1,0 +1,252 @@
+import { useId, useState } from "react";
+
+import { type useForm } from "@tanstack/react-form";
+import { Minus, Plus } from "lucide-react";
+
+import { type RecipeFormModel } from "~/models/recipe";
+import { type IngredientSummary } from "~/models/ingredient";
+import { formatFraction } from "~/utils/conversions";
+import { formatIngredientAmount } from "./utils/ingredient-display";
+import { toFirstLetterUppercase } from "../../utils/string";
+import { BadgeButton } from "@forked/ui/badge";
+import { Button } from "@forked/ui/button";
+import { Combobox } from "@forked/ui/combobox";
+import { Input } from "@forked/ui/input";
+import IngredientUnitField from "./ingredient-unit-field";
+
+const IngredientForm = ({
+  i,
+  form,
+  onEditIngredient,
+  allIngredients = [],
+}: {
+  i: number | null;
+  form: ReturnType<typeof useForm<RecipeFormModel>>;
+  onEditIngredient: () => void;
+  allIngredients?: IngredientSummary[];
+}) => {
+  const state = form.useStore();
+  const fieldId = useId();
+  const ingredient = i === null ? undefined : state.values.ingredients[i];
+  const selected = allIngredients.find(
+    ({ id }) => id === ingredient?.ingredientId,
+  );
+  const hasEmptyCustomUnit =
+    ingredient?.unit != null && !ingredient.unit.trim();
+
+  const [quantityIncrement, setQuantityIncrement] = useState<
+    number | undefined
+  >(undefined);
+
+  const ingredientQuantities = [1 / 4, 1 / 3, 1 / 2, 1];
+
+  return (
+    <>
+      {i !== null ? (
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex w-full flex-col items-center justify-between gap-2">
+            <div className="flex w-full min-w-0 flex-col gap-2">
+              <div className="space-y-2">
+                <p className="font-bold">Pantry ingredient</p>
+                <Combobox
+                  aria-label="Pantry ingredient"
+                  isMultiSelect={false}
+                  allowsCustomValue
+                  options={allIngredients.map(({ id, name }) => ({
+                    label: toFirstLetterUppercase(name),
+                    value: id,
+                  }))}
+                  selected={
+                    ingredient?.newIngredientName
+                      ? [
+                          {
+                            label: ingredient.newIngredientName,
+                            value: ingredient.newIngredientName,
+                          },
+                        ]
+                      : ingredient?.ingredientId
+                      ? [
+                          {
+                            label: toFirstLetterUppercase(
+                              selected?.name ?? ingredient.name,
+                            ),
+                            value: ingredient.ingredientId,
+                          },
+                        ]
+                      : []
+                  }
+                  onChange={([option]) => {
+                    if (!option || !ingredient) return;
+                    void form.replaceFieldValue("ingredients", i, {
+                      ...ingredient,
+                      ingredientId: option.isNew ? undefined : option.value,
+                      newIngredientName: option.isNew
+                        ? option.label
+                        : undefined,
+                      name: option.label,
+                    });
+                  }}
+                  placeholder="Select an ingredient"
+                />
+                {ingredient?.newIngredientName ? (
+                  <p className="text-xs text-muted-foreground">
+                    {ingredient.newIngredientName.length > 250
+                      ? "Enter an ingredient name of 250 characters or fewer."
+                      : "Added when you save the recipe."}
+                  </p>
+                ) : null}
+              </div>
+              {ingredient?.originalLine ? (
+                <p className="text-sm text-muted-foreground">
+                  Original line: {ingredient.originalLine}
+                </p>
+              ) : null}
+              <p>
+                <span className="font-bold">Quantity: </span>
+                <span>
+                  {formatIngredientAmount(
+                    state.values.ingredients?.[i] ?? {},
+                  ) ?? "Quantity not specified"}
+                </span>
+              </p>
+              <form.Field
+                key={`ingredients[${i}].quantity`}
+                name={`ingredients[${i}].quantity`}
+              >
+                {(subfield) => (
+                  <div className="flex flex-col gap-2" id={subfield.name}>
+                    <label>Amount</label>
+                    <div className="flex flex-wrap gap-2 p-1">
+                      {ingredientQuantities.map((quantity, i) => (
+                        <BadgeButton
+                          key={i}
+                          variant={
+                            quantity === quantityIncrement
+                              ? "default"
+                              : "outline"
+                          }
+                          onClick={() => {
+                            subfield.handleChange((prev) => {
+                              return !prev || prev === 0 ? quantity : prev;
+                            });
+                            setQuantityIncrement(quantity);
+                          }}
+                        >
+                          {formatFraction(quantity)}
+                        </BadgeButton>
+                      ))}
+                      <BadgeButton
+                        variant={"destructive"}
+                        onClick={() => subfield.handleChange(null)}
+                      >
+                        Clear
+                      </BadgeButton>
+                    </div>
+                    <div className="flex w-full gap-2">
+                      <Button
+                        type="button"
+                        fullWidth
+                        disabled={!quantityIncrement}
+                        onClick={() =>
+                          subfield.handleChange((prev) => {
+                            const updatedValue =
+                              (prev ?? 0) - (quantityIncrement ?? 0);
+                            return updatedValue > 0 ? updatedValue : null;
+                          })
+                        }
+                        aria-label="Decrement"
+                      >
+                        <Minus />
+                      </Button>
+                      <Button
+                        type="button"
+                        fullWidth
+                        disabled={!quantityIncrement}
+                        onClick={() =>
+                          subfield.handleChange(
+                            (prev) => (prev ?? 0) + (quantityIncrement ?? 0),
+                          )
+                        }
+                        aria-label="Increment"
+                      >
+                        <Plus />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </form.Field>
+              <form.Field
+                key={`ingredients[${i}].unit`}
+                name={`ingredients[${i}].unit`}
+                validators={{
+                  onChange: ({ value }) =>
+                    value !== null && !value.trim()
+                      ? "Please enter a custom unit"
+                      : undefined,
+                }}
+              >
+                {(subfield) => (
+                  <IngredientUnitField
+                    value={subfield.state.value}
+                    onChange={subfield.handleChange}
+                    onBlur={subfield.handleBlur}
+                  />
+                )}
+              </form.Field>
+              <form.Field name={`ingredients[${i}].notes`}>
+                {(subfield) => (
+                  <div className="mt-2 flex flex-col gap-2">
+                    <label htmlFor={`${fieldId}-notes`}>
+                      Preparation notes{" "}
+                      <span className="text-muted-foreground">· optional</span>
+                    </label>
+                    <Input
+                      id={`${fieldId}-notes`}
+                      value={subfield.state.value ?? ""}
+                      onChange={(event) =>
+                        subfield.handleChange(event.target.value)
+                      }
+                      onBlur={subfield.handleBlur}
+                      placeholder="e.g. chopped, diced, or softened"
+                      aria-describedby={`${fieldId}-notes-help`}
+                    />
+                    <p
+                      id={`${fieldId}-notes-help`}
+                      className="text-sm text-muted-foreground"
+                    >
+                      Shown with this ingredient when you cook.
+                    </p>
+                  </div>
+                )}
+              </form.Field>
+            </div>
+            <div className="flex w-full justify-end hover:cursor-pointer">
+              <Button
+                type="button"
+                disabled={
+                  !ingredient ||
+                  (!ingredient.ingredientId &&
+                    !ingredient.newIngredientName?.trim()) ||
+                  (ingredient.newIngredientName?.length ?? 0) > 250 ||
+                  (ingredient.quantity !== null &&
+                    (!Number.isFinite(ingredient.quantity) ||
+                      ingredient.quantity < 0)) ||
+                  hasEmptyCustomUnit
+                }
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onEditIngredient();
+                }}
+              >
+                <p>Apply</p>
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+};
+
+export default IngredientForm;

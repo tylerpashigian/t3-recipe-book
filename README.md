@@ -1,10 +1,20 @@
 # Forked Recipe Book
 
+The Next.js app lives in `apps/web`. Shared design system components live in the `@forked/ui` workspace package under `packages/ui` and are imported through its component exports, such as `@forked/ui/button`. The app’s Tailwind configuration scans that package and supplies its design tokens. `pnpm dev`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` run the corresponding Turborepo tasks.
+
 This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+
+## Workspace setup
+
+Run commands from the repository root with pnpm 8.15.5. When switching from the old layout, move any existing `.env`, `.env.local`, and `.env.dev` files into `apps/web/`, then run `pnpm install`. Next.js and Prisma resolve environment files from the app directory.
+
+Run `pnpm dev` for the interactive Turbo task view. Use `pnpm dev --ui=stream` for plain logs. Run `pnpm prisma generate` or `pnpm prisma migrate dev` from the root. Prisma paths are relative to `apps/web`.
+
+Vercel currently builds `apps/web/package.json` via the repository-root `vercel.json`. Leave the project Root Directory at the repository root while older branches still have the previous layout. Once all deployment branches use this workspace, remove the root builder configuration and set the Vercel Root Directory to `apps/web` with access to files outside it.
 
 ## Local database
 
-Copy `.env.example` to `.env.local` and fill in the app settings. With the example database URLs, `pnpm local:db` starts a named local Prisma Postgres instance when needed. Keep that terminal open and run the app in a second terminal. The command can also reuse a running local PostgreSQL database configured in `.env.local`. It applies checked-in migrations, generates Prisma Client, and runs the type-checked seed.
+Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the app settings. With the example database URLs, `pnpm local:db` starts a named local Prisma Postgres instance when needed. Keep that terminal open and run the app in a second terminal. The command can also reuse a running local PostgreSQL database configured in `.env.local`. It applies checked-in migrations, generates Prisma Client, and runs the type-checked seed.
 
 The seed includes three recipes adapted from the development collection, a small ingredient catalog, categories, and the fake users `seed-riley` and `seed-jamie`. Their local test password is `forked-local`. Rerunning the seed preserves edits and user-added records.
 
@@ -13,7 +23,7 @@ The grouped ingredient schema needs a migration before normal startup or a previ
 To try the schema on a separate disposable local database while preparing a migration, point `.env.local` at that database and run:
 
 ```sh
-pnpm exec dotenv -e .env.local -- pnpm exec prisma db push
+pnpm --filter web exec dotenv -e .env.local -- pnpm exec prisma db push
 pnpm local:seed
 ```
 
