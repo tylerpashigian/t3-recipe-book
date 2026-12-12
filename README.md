@@ -10,7 +10,7 @@ Run commands from the repository root with pnpm 8.15.5. When switching from the 
 
 Run `pnpm dev` for the interactive Turbo task view. Use `pnpm dev --ui=stream` for plain logs. Run `pnpm prisma generate` or `pnpm prisma migrate dev` from the root. Prisma paths are relative to `apps/web`.
 
-For Vercel, set the project Root Directory to `apps/web`, enable source files outside the Root Directory, and use the Next.js preset with automatic install and build commands. The workspace lockfile and shared UI source must be available to the build.
+Vercel currently builds `apps/web/package.json` via the repository-root `vercel.json`. Leave the project Root Directory at the repository root while older branches still have the previous layout. Once all deployment branches use this workspace, remove the root builder configuration and set the Vercel Root Directory to `apps/web` with access to files outside it.
 
 ## Local database
 
