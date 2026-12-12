@@ -9,7 +9,7 @@ import RecipeDetails, {
 import RecipeForm from "~/components/recipe/recipe-form";
 import { type FullRecipe, type RecipeFormModel } from "~/models/recipe";
 import { useRecipe } from "~/hooks/data/recipe";
-import WithNavBar from "~/components/UI/with-nabvar";
+import WithNavBar from "~/components/navigation/with-navbar";
 
 export default function RecipePage({
   initialRecipe,

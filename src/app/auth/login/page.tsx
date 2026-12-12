@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import { useForm } from "@tanstack/react-form";
 
 import Separator from "~/components/UI/separator";
-import WithNavBar from "~/components/UI/with-nabvar";
+import WithNavBar from "~/components/navigation/with-navbar";
 import { Button } from "~/components/UI/button";
 import { Input } from "~/components/UI/input";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
@@ -85,13 +85,11 @@ const Login = () => {
             </p>
           </div>
 
-          <Card className="border border-border bg-forked-background shadow-lg">
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-foreground">
-                Sign In
-              </CardTitle>
+          <Card variant="raised">
+            <CardHeader align="center">
+              <CardTitle>Sign In</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent>
               {has3rdPartyProviders ? (
                 <>
                   {Object.values(providers ?? {}).map((provider) => (
@@ -112,7 +110,7 @@ const Login = () => {
                     </div>
                   ))}
 
-                  <div className="relative">
+                  <div className="relative my-6">
                     <Separator />
                     <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-forked-background px-2 text-sm">
                       or
@@ -144,15 +142,17 @@ const Login = () => {
                       >
                         Username
                       </label>
-                      <Input
-                        className="mt-2 w-full px-4 py-3 text-black"
-                        id="username"
-                        placeholder="username"
-                        required
-                        type="username"
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                      />
+                      <div className="mt-2">
+                        <Input
+                          size="lg"
+                          id="username"
+                          placeholder="username"
+                          required
+                          type="username"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                        />
+                      </div>
                     </div>
                   )}
                 </form.Field>
@@ -172,15 +172,17 @@ const Login = () => {
                       >
                         Password
                       </label>
-                      <Input
-                        className="mt-2 w-full px-4 py-3 text-black"
-                        id="password"
-                        required
-                        type="password"
-                        placeholder="password"
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                      />
+                      <div className="mt-2">
+                        <Input
+                          size="lg"
+                          id="password"
+                          required
+                          type="password"
+                          placeholder="password"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                        />
+                      </div>
                     </div>
                   )}
                 </form.Field>
@@ -197,14 +199,15 @@ const Login = () => {
                   {([canSubmit, isSubmitting, isTouched]) => {
                     const isDisabled = !canSubmit || isSubmitting || !isTouched;
                     return (
-                      <Button
-                        type="submit"
-                        size={"full"}
-                        className="mt-2"
-                        disabled={isDisabled}
-                      >
-                        Sign In
-                      </Button>
+                      <div className="mt-2">
+                        <Button
+                          type="submit"
+                          size={"full"}
+                          disabled={isDisabled}
+                        >
+                          Sign In
+                        </Button>
+                      </div>
                     );
                   }}
                 </form.Subscribe>

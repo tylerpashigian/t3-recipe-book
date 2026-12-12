@@ -159,9 +159,10 @@ export default function RecipeIngredientSections({
           });
 
           return (
-            <Card className="border-border bg-forked-background">
-              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-xl text-foreground">
+            <Card variant="surface">
+              <CardHeader>
+              <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+                <CardTitle size="lg">
                   Ingredients
                 </CardTitle>
                 {!showGroups && firstSection ? (
@@ -175,8 +176,10 @@ export default function RecipeIngredientSections({
                     ingredient
                   </Button>
                 ) : null}
+              </div>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent>
+              <div className="space-y-4">
                 {sections.map((section, sectionIndex) => {
                   const rows = rowsBySection.get(section.id) ?? [];
                   return (
@@ -407,6 +410,7 @@ export default function RecipeIngredientSections({
                   <Plus aria-hidden="true" className="mr-1 h-4 w-4" /> Add
                   ingredient section
                 </Button>
+              </div>
               </CardContent>
             </Card>
           );

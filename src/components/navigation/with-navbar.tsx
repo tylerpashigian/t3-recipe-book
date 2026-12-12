@@ -1,9 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const WithNavBar = ({ children, classes }: any) => {
+const WithNavBar = ({
+  children,
+  classes = "",
+}: {
+  children: ReactNode;
+  classes?: string;
+}) => {
   const [navHeight, setNavHeight] = useState(57);
 
   useEffect(() => {
@@ -15,7 +20,7 @@ const WithNavBar = ({ children, classes }: any) => {
 
   return (
     <div
-      className={`absolute top-0 min-h-[100svh] w-full w-full justify-center ${classes}`}
+      className={`absolute top-0 min-h-[100svh] w-full justify-center ${classes}`}
       style={{
         paddingTop: `calc(${navHeight}px + env(safe-area-inset-top))`,
       }}

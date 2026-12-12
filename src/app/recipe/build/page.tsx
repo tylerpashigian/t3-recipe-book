@@ -6,7 +6,7 @@ import Head from "next/head";
 import { useForm } from "@tanstack/react-form";
 
 import { Combobox, type OptionType } from "~/components/UI/combobox";
-import WithNavBar from "~/components/UI/with-nabvar";
+import WithNavBar from "~/components/navigation/with-navbar";
 import RecipeTable from "~/components/recipe/recipe-table";
 import { toFirstLetterUppercase } from "~/utils/string";
 import { useRecipes } from "~/hooks/data/recipes";
@@ -62,18 +62,19 @@ const BuildRecipe = () => {
                   {(field) => (
                     <>
                       <label className="font-bold">Recipe Ingredients</label>
-                      <Combobox
-                        aria-label="Recipe Ingredients"
-                        isMultiSelect={true}
-                        className="mt-2"
-                        options={(allIngredients ?? []).map((ingredient) => ({
-                          label: toFirstLetterUppercase(ingredient.name),
-                          value: ingredient.id,
-                        }))}
-                        selected={field.state.value}
-                        onChange={field.handleChange}
-                        placeholder="Select an Ingredient..."
-                      />
+                      <div className="mt-2">
+                        <Combobox
+                          aria-label="Recipe Ingredients"
+                          isMultiSelect={true}
+                          options={(allIngredients ?? []).map((ingredient) => ({
+                            label: toFirstLetterUppercase(ingredient.name),
+                            value: ingredient.id,
+                          }))}
+                          selected={field.state.value}
+                          onChange={field.handleChange}
+                          placeholder="Select an Ingredient..."
+                        />
+                      </div>
                     </>
                   )}
                 </form.Field>

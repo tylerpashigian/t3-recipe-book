@@ -6,8 +6,8 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import WithNavBar from "~/components/UI/with-nabvar";
-import { Button } from "~/components/UI/button";
+import WithNavBar from "~/components/navigation/with-navbar";
+import { Button, ButtonLink } from "~/components/UI/button";
 import { Input } from "~/components/UI/input";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
 import { useForm } from "@tanstack/react-form";
@@ -68,13 +68,11 @@ function Register() {
               Create your account to start cooking
             </p>
           </div>
-          <Card className="border border-border bg-forked-background shadow-lg">
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl text-foreground">
-                Sign Up
-              </CardTitle>
+          <Card variant="raised">
+            <CardHeader align="center">
+              <CardTitle>Sign Up</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent>
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -98,15 +96,17 @@ function Register() {
                       >
                         Username
                       </label>
-                      <Input
-                        className="mt-2 w-full px-4 py-3 text-black"
-                        id="username"
-                        placeholder="username"
-                        required
-                        type="username"
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                      />
+                      <div className="mt-2">
+                        <Input
+                          size="lg"
+                          id="username"
+                          placeholder="username"
+                          required
+                          type="username"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                        />
+                      </div>
                       {field.state.meta.errors.length ? (
                         <p className="mt-1 text-sm text-red-600">
                           {field.state.meta.errors.join(", ")}
@@ -135,16 +135,18 @@ function Register() {
                       >
                         Password
                       </label>
-                      <Input
-                        className="mt-2 w-full px-4 py-3 text-black"
-                        id="password"
-                        required
-                        type="password"
-                        placeholder="password"
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        onBlur={field.handleBlur}
-                      />
+                      <div className="mt-2">
+                        <Input
+                          size="lg"
+                          id="password"
+                          required
+                          type="password"
+                          placeholder="password"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                          onBlur={field.handleBlur}
+                        />
+                      </div>
                       {field.state.meta.errors.length ? (
                         <p className="pt-2 text-red-500">
                           {field.state.meta.errors.join(", ")}
@@ -174,16 +176,18 @@ function Register() {
                       >
                         Confirm Password
                       </label>
-                      <Input
-                        className="mt-2 w-full px-4 py-3 text-black"
-                        id="confirmPassword"
-                        required
-                        type="password"
-                        placeholder="password"
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        onBlur={field.handleBlur}
-                      />
+                      <div className="mt-2">
+                        <Input
+                          size="lg"
+                          id="confirmPassword"
+                          required
+                          type="password"
+                          placeholder="password"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                          onBlur={field.handleBlur}
+                        />
+                      </div>
                       {field.state.meta.errors.length &&
                       field._getMeta()?.isTouched ? (
                         <p className="pt-2 text-red-500">
@@ -219,11 +223,9 @@ function Register() {
                         >
                           Create
                         </Button>
-                        <Button variant={"ghost"} asChild>
-                          <Link href="/auth/login" className="text-center">
-                            Have an account? Sign in
-                          </Link>
-                        </Button>
+                        <ButtonLink variant={"ghost"} href="/auth/login">
+                          Have an account? Sign in
+                        </ButtonLink>
                       </div>
                     );
                   }}

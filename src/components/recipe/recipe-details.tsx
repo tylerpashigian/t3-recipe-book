@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import Link from "next/link";
 import { useSession } from "next-auth/react";
 
 import { Calculator, Clock, Users } from "lucide-react";
 
-import LikeButton from "~/components/UI/like-button";
+import LikeButton from "~/components/recipe/like-button";
 import Separator from "~/components/UI/separator";
-import { Button } from "~/components/UI/button";
+import { Button, ButtonLink } from "~/components/UI/button";
 import { Badge } from "~/components/UI/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
 import { formatIngredientAmount } from "~/components/recipe/utils/ingredient-display";
@@ -199,13 +198,11 @@ const RecipeDetails = ({
         </div>
       </div>
 
-      <Card className="border border-border bg-forked-background">
+      <Card variant="surface">
         <CardHeader>
           <div className="flex items-center gap-2">
             <Calculator />
-            <CardTitle className="text-xl text-foreground">
-              Recipe Scaling
-            </CardTitle>
+            <CardTitle size="lg">Recipe Scaling</CardTitle>
           </div>
         </CardHeader>
         <CardContent>
@@ -230,11 +227,9 @@ const RecipeDetails = ({
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">
-          <Card className="border border-border bg-forked-background">
+          <Card variant="surface">
             <CardHeader>
-              <CardTitle className="text-xl text-foreground">
-                Ingredients
-              </CardTitle>
+              <CardTitle size="lg">Ingredients</CardTitle>
             </CardHeader>
             <CardContent>
               {ingredientSections.length ? (
@@ -283,11 +278,9 @@ const RecipeDetails = ({
         </div>
 
         <div className="lg:col-span-2">
-          <Card className="border border-border bg-forked-background">
+          <Card variant="surface">
             <CardHeader>
-              <CardTitle className="text-xl text-foreground">
-                Instructions
-              </CardTitle>
+              <CardTitle size="lg">Instructions</CardTitle>
             </CardHeader>
             <CardContent>
               {instructionSectionsWithSteps.length ? (
@@ -340,9 +333,9 @@ const RecipeDetails = ({
         <p>
           Author:
           <span>
-            <Button className="px-2" variant={"link"} asChild>
-              <Link href={`/user/${author.id}`}>{displayName}</Link>
-            </Button>
+            <ButtonLink size="dense" variant="link" href={`/user/${author.id}`}>
+              {displayName}
+            </ButtonLink>
           </span>
         </p>
       )}

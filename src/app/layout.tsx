@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 
-import Navbar from "~/components/UI/navbar";
+import Navbar from "~/components/navigation/navbar";
 import AuthProvider from "~/components/auth-provider";
 import ToastWrapper from "./ToastWrapper";
 import { TRPCReactProvider } from "~/trpc/react";

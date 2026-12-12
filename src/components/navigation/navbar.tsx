@@ -4,21 +4,20 @@
  * v0 by Vercel.
  * @see https://v0.dev/t/plBYy1Gcqzx
  */
-import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { type Session } from "next-auth";
 
 import { FaUser } from "react-icons/fa6";
 import NavbarStatic from "./navbar-static";
-import { Button } from "./button";
+import { Button, ButtonLink } from "~/components/UI/button";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "./sheet";
+} from "~/components/UI/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/UI/avatar";
 import { cn } from "~/lib/utils";
 
@@ -37,7 +36,7 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
         {!!session ? (
           <>
             <div className="flex flex-col items-center md:items-center">
-              <Avatar className="h-24 w-24 border-4 border-white dark:border-gray-900">
+              <Avatar size="lg" variant="framed">
                 <AvatarImage
                   alt="User Avatar"
                   src={session.user?.image ?? ""}
@@ -55,13 +54,13 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
                 </p>
               ) : null}
             </div>
-            <Button
-              size={"full"}
+            <ButtonLink
+              size="full"
               onClick={() => setIsDrawerOpen(false)}
-              asChild
+              href={`/user/${session.user.id}`}
             >
-              <Link href={`/user/${session?.user.id}`}>View Profile</Link>
-            </Button>
+              View Profile
+            </ButtonLink>
             <Button
               size={"full"}
               onClick={() => void signOut({ redirectTo: "/" })}
@@ -87,14 +86,13 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
             <Button size={"full"} onClick={() => void signIn()}>
               <>{"Sign in"}</>
             </Button>
-            <Button size={"full"} asChild>
-              <Link
-                href={"/auth/register"}
-                onClick={() => setIsDrawerOpen(false)}
-              >
-                <>Create</>
-              </Link>
-            </Button>
+            <ButtonLink
+              size={"full"}
+              href={"/auth/register"}
+              onClick={() => setIsDrawerOpen(false)}
+            >
+              <>Create</>
+            </ButtonLink>
           </>
         )}
       </div>
@@ -139,24 +137,20 @@ const Navbar = () => {
         <NavbarStatic />
         <div className="flex gap-2">
           {!!session && (
-            <Button asChild>
-              <Link href={"/recipe/create"}>Create Recipe</Link>
-            </Button>
+            <ButtonLink href={"/recipe/create"}>Create Recipe</ButtonLink>
           )}
-          <Sheet open={isOpen} onOpenChange={() => setIsOpen((prev) => !prev)}>
-            <SheetTrigger asChild>
-              <Button>
-                {session ? (
-                  <div>
-                    <FaUser />
-                    <span className="sr-only">Toggle user menu</span>
-                  </div>
-                ) : (
-                  <>Login</>
-                )}
-              </Button>
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger>
+              {session ? (
+                <div>
+                  <FaUser />
+                  <span className="sr-only">Toggle user menu</span>
+                </div>
+              ) : (
+                <>Login</>
+              )}
             </SheetTrigger>
-            <SheetContent>
+            <SheetContent aria-describedby={undefined}>
               <SheetHeader>
                 <SheetTitle>
                   <div className="flex items-center gap-1 text-lg font-semibold">

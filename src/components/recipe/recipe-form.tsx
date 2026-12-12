@@ -229,321 +229,356 @@ const RecipeForm = ({
 
         <Separator />
 
-        <Card className="border-border bg-forked-background">
+        <Card variant="surface">
           <CardHeader>
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-forked-accent">
               01 · Start here
             </p>
-            <CardTitle className="text-foreground">The essentials</CardTitle>
+            <CardTitle>The essentials</CardTitle>
             <p className="text-sm leading-relaxed text-forked-secondary-foreground">
               Give this recipe a name, a little context, and the timing people
               need.
             </p>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <form.Field
-                name="name"
-                validators={{
-                  onChange: ({ value }) =>
-                    value.trim() === ""
-                      ? "Please enter a recipe name"
-                      : undefined,
-                }}
-              >
-                {(field) => (
-                  <>
-                    <label htmlFor={field.name} className="font-bold">
-                      Recipe Name
-                    </label>
-                    <Input
-                      type="text"
-                      id={field.name}
-                      className="mt-2 w-full px-4 py-3 text-foreground"
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                    {field.state.meta.errors ? (
-                      <p className="mt-2 text-red-400">
-                        {field.state.meta.errors.join(", ")}
-                      </p>
-                    ) : null}
-                  </>
-                )}
-              </form.Field>
-            </div>
-
-            <div>
-              <form.Field name="sourceUrl">
-                {(field) => {
-                  const invalid =
-                    Boolean(field.state.value?.trim()) &&
-                    !RecipeUrlSchema.safeParse(field.state.value).success;
-                  return (
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <form.Field
+                  name="name"
+                  validators={{
+                    onChange: ({ value }) =>
+                      value.trim() === ""
+                        ? "Please enter a recipe name"
+                        : undefined,
+                  }}
+                >
+                  {(field) => (
                     <>
                       <label htmlFor={field.name} className="font-bold">
-                        Source URL (optional)
+                        Recipe Name
                       </label>
-                      <Input
-                        type="url"
-                        id={field.name}
-                        name={field.name}
-                        maxLength={2048}
-                        placeholder="https://example.com/recipe"
-                        className="mt-2 w-full px-4 py-3 text-foreground"
-                        value={field.state.value ?? ""}
-                        onBlur={field.handleBlur}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
-                        aria-invalid={invalid}
-                        aria-describedby={
-                          invalid ? "source-url-error" : undefined
-                        }
-                      />
-                      {invalid ? (
-                        <p
-                          id="source-url-error"
-                          className="mt-2 text-sm text-destructive"
-                        >
-                          Enter a valid public recipe URL.
+                      <div className="mt-2">
+                        <Input
+                          type="text"
+                          id={field.name}
+                          size="lg"
+                          name={field.name}
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                        />
+                      </div>
+                      {field.state.meta.errors ? (
+                        <p className="mt-2 text-red-400">
+                          {field.state.meta.errors.join(", ")}
                         </p>
                       ) : null}
                     </>
-                  );
-                }}
-              </form.Field>
-            </div>
-
-            <div>
-              <form.Field name="categories">
-                {(field) => (
-                  <>
-                    <label className="font-bold">Recipe Categories</label>
-                    <Combobox
-                      aria-label="Recipe Categories"
-                      className="mt-2"
-                      options={[...(categories ?? []).map(categoryToOption)]}
-                      selected={(field.state.value ?? []).map(categoryToOption)}
-                      onChange={(value: OptionType[]) =>
-                        field.setValue(value.map(optionToCategory))
-                      }
-                      placeholder="Select a Category..."
-                    />
-                  </>
-                )}
-              </form.Field>
-            </div>
-
-            <div>
-              <form.Field name="description">
-                {(field) => (
-                  <>
-                    <label htmlFor={field.name} className="font-bold">
-                      Recipe Description
-                    </label>
-                    <Textarea
-                      id={field.name}
-                      name={field.name}
-                      className="mt-2 w-full px-4 py-3 text-foreground"
-                      value={field.state.value}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                  </>
-                )}
-              </form.Field>
-            </div>
-
-            <div className="flex w-full flex-col gap-4 md:flex-row md:gap-3">
-              <div className="flex-1">
-                <form.Field name="servings">
-                  {(field) => (
-                    <div className="flex-1">
-                      <label htmlFor={field.name} className="font-bold">
-                        Servings
-                      </label>
-                      <Input
-                        type="number"
-                        id={field.name}
-                        name={field.name}
-                        placeholder="Servings"
-                        className="mt-2 w-full px-4 py-3 text-foreground"
-                        value={field.state.value ?? ""}
-                        onChange={(e) => {
-                          const newValue =
-                            e.target.value === ""
-                              ? null
-                              : Number(e.target.value);
-                          field.handleChange(newValue);
-                        }}
-                      />
-                    </div>
                   )}
                 </form.Field>
               </div>
-              <div className="flex-1">
-                <form.Field name="prepTime">
+
+              <div>
+                <form.Field name="sourceUrl">
+                  {(field) => {
+                    const invalid =
+                      Boolean(field.state.value?.trim()) &&
+                      !RecipeUrlSchema.safeParse(field.state.value).success;
+                    return (
+                      <>
+                        <label htmlFor={field.name} className="font-bold">
+                          Source URL (optional)
+                        </label>
+                        <div className="mt-2">
+                          <Input
+                            size="lg"
+                            type="url"
+                            id={field.name}
+                            name={field.name}
+                            maxLength={2048}
+                            placeholder="https://example.com/recipe"
+                            value={field.state.value ?? ""}
+                            onBlur={field.handleBlur}
+                            onChange={(event) =>
+                              field.handleChange(event.target.value)
+                            }
+                            aria-invalid={invalid}
+                            aria-describedby={
+                              invalid ? "source-url-error" : undefined
+                            }
+                          />
+                        </div>
+                        {invalid ? (
+                          <p
+                            id="source-url-error"
+                            className="mt-2 text-sm text-destructive"
+                          >
+                            Enter a valid public recipe URL.
+                          </p>
+                        ) : null}
+                      </>
+                    );
+                  }}
+                </form.Field>
+              </div>
+
+              <div>
+                <form.Field name="categories">
                   {(field) => (
-                    <div className="flex-1">
-                      <label htmlFor={field.name} className="font-bold">
-                        Prep time (min)
-                      </label>
-                      <Input
-                        type="number"
-                        id={field.name}
-                        name={field.name}
-                        placeholder="Prep time"
-                        className="mt-2 w-full px-4 py-3 text-foreground"
-                        value={field.state.value ?? ""}
-                        onChange={(e) => {
-                          const newValue =
-                            e.target.value === ""
-                              ? null
-                              : Number(e.target.value);
-                          field.handleChange(newValue);
-                        }}
-                      />
-                    </div>
+                    <>
+                      <label className="font-bold">Recipe Categories</label>
+                      <div className="mt-2">
+                        <Combobox
+                          aria-label="Recipe Categories"
+                          options={[
+                            ...(categories ?? []).map(categoryToOption),
+                          ]}
+                          selected={(field.state.value ?? []).map(
+                            categoryToOption,
+                          )}
+                          onChange={(value: OptionType[]) =>
+                            field.setValue(value.map(optionToCategory))
+                          }
+                          placeholder="Select a Category..."
+                        />
+                      </div>
+                    </>
                   )}
                 </form.Field>
               </div>
-              <div className="flex-1">
-                <form.Field name="cookTime">
+
+              <div>
+                <form.Field name="description">
                   {(field) => (
-                    <div className="flex-1">
+                    <>
                       <label htmlFor={field.name} className="font-bold">
-                        Cook time (min)
+                        Recipe Description
                       </label>
-                      <Input
-                        type="number"
-                        id={field.name}
-                        name={field.name}
-                        placeholder="Cook time"
-                        className="mt-2 w-full px-4 py-3 text-foreground"
-                        value={field.state.value ?? ""}
-                        onChange={(e) => {
-                          const newValue =
-                            e.target.value === ""
-                              ? null
-                              : Number(e.target.value);
-                          field.handleChange(newValue);
-                        }}
-                      />
-                    </div>
+                      <div className="mt-2">
+                        <Textarea
+                          id={field.name}
+                          name={field.name}
+                          size="lg"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                        />
+                      </div>
+                    </>
                   )}
                 </form.Field>
+              </div>
+
+              <div className="flex w-full flex-col gap-4 md:flex-row md:gap-3">
+                <div className="flex-1">
+                  <form.Field name="servings">
+                    {(field) => (
+                      <div className="flex-1">
+                        <label htmlFor={field.name} className="font-bold">
+                          Servings
+                        </label>
+                        <div className="mt-2">
+                          <Input
+                            type="number"
+                            id={field.name}
+                            name={field.name}
+                            placeholder="Servings"
+                            size="lg"
+                            value={field.state.value ?? ""}
+                            onChange={(e) => {
+                              const newValue =
+                                e.target.value === ""
+                                  ? null
+                                  : Number(e.target.value);
+                              field.handleChange(newValue);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </form.Field>
+                </div>
+                <div className="flex-1">
+                  <form.Field name="prepTime">
+                    {(field) => (
+                      <div className="flex-1">
+                        <label htmlFor={field.name} className="font-bold">
+                          Prep time (min)
+                        </label>
+                        <div className="mt-2">
+                          <Input
+                            type="number"
+                            id={field.name}
+                            name={field.name}
+                            placeholder="Prep time"
+                            size="lg"
+                            value={field.state.value ?? ""}
+                            onChange={(e) => {
+                              const newValue =
+                                e.target.value === ""
+                                  ? null
+                                  : Number(e.target.value);
+                              field.handleChange(newValue);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </form.Field>
+                </div>
+                <div className="flex-1">
+                  <form.Field name="cookTime">
+                    {(field) => (
+                      <div className="flex-1">
+                        <label htmlFor={field.name} className="font-bold">
+                          Cook time (min)
+                        </label>
+                        <div className="mt-2">
+                          <Input
+                            type="number"
+                            id={field.name}
+                            name={field.name}
+                            placeholder="Cook time"
+                            size="lg"
+                            value={field.state.value ?? ""}
+                            onChange={(e) => {
+                              const newValue =
+                                e.target.value === ""
+                                  ? null
+                                  : Number(e.target.value);
+                              field.handleChange(newValue);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </form.Field>
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-forked-background">
-          <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
-            <CardTitle className="text-base font-semibold text-foreground">
-              Nutrition details
-            </CardTitle>
+        <Card variant="surface">
+          <CardHeader>
+            <CardTitle size="sm">Nutrition details</CardTitle>
             <span className="text-sm text-forked-secondary-foreground">
               Optional
             </span>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="min-w-0">
-              <form.Field name="calories">
-                {(field) => (
-                  <div className="min-w-0">
-                    <label htmlFor={field.name} className="font-bold">
-                      Calories (kcal)
-                    </label>
-                    <Input
-                      type="number"
-                      id={field.name}
-                      name={field.name}
-                      placeholder="Calories (kcal)"
-                      className="mt-2 w-full px-4 py-3 text-foreground"
-                      value={field.state.value ?? ""}
-                      onChange={(e) => {
-                        const newValue =
-                          e.target.value === "" ? null : Number(e.target.value);
-                        field.handleChange(newValue);
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-            </div>
-            <div className="min-w-0">
-              <form.Field name="protein">
-                {(field) => (
-                  <div className="min-w-0">
-                    <label htmlFor={field.name} className="font-bold">
-                      Protein (g)
-                    </label>
-                    <Input
-                      type="number"
-                      id={field.name}
-                      name={field.name}
-                      placeholder="Protein (g)"
-                      className="mt-2 w-full px-4 py-3 text-foreground"
-                      value={field.state.value ?? ""}
-                      onChange={(e) => {
-                        const newValue =
-                          e.target.value === "" ? null : Number(e.target.value);
-                        field.handleChange(newValue);
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-            </div>
-            <div className="min-w-0">
-              <form.Field name="carbs">
-                {(field) => (
-                  <div className="min-w-0">
-                    <label htmlFor={field.name} className="font-bold">
-                      Carbs (g)
-                    </label>
-                    <Input
-                      type="number"
-                      id={field.name}
-                      name={field.name}
-                      placeholder="Carbs (g)"
-                      className="mt-2 w-full px-4 py-3 text-foreground"
-                      value={field.state.value ?? ""}
-                      onChange={(e) => {
-                        const newValue =
-                          e.target.value === "" ? null : Number(e.target.value);
-                        field.handleChange(newValue);
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-            </div>
-            <div className="min-w-0">
-              <form.Field name="fat">
-                {(field) => (
-                  <div className="min-w-0">
-                    <label htmlFor={field.name} className="font-bold">
-                      Fat (g)
-                    </label>
-                    <Input
-                      type="number"
-                      id={field.name}
-                      name={field.name}
-                      placeholder="Fat (g)"
-                      className="mt-2 w-full px-4 py-3 text-foreground"
-                      value={field.state.value ?? ""}
-                      onChange={(e) => {
-                        const newValue =
-                          e.target.value === "" ? null : Number(e.target.value);
-                        field.handleChange(newValue);
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
+          <CardContent>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="min-w-0">
+                <form.Field name="calories">
+                  {(field) => (
+                    <div className="min-w-0">
+                      <label htmlFor={field.name} className="font-bold">
+                        Calories (kcal)
+                      </label>
+                      <div className="mt-2">
+                        <Input
+                          type="number"
+                          id={field.name}
+                          name={field.name}
+                          placeholder="Calories (kcal)"
+                          size="lg"
+                          value={field.state.value ?? ""}
+                          onChange={(e) => {
+                            const newValue =
+                              e.target.value === ""
+                                ? null
+                                : Number(e.target.value);
+                            field.handleChange(newValue);
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </form.Field>
+              </div>
+              <div className="min-w-0">
+                <form.Field name="protein">
+                  {(field) => (
+                    <div className="min-w-0">
+                      <label htmlFor={field.name} className="font-bold">
+                        Protein (g)
+                      </label>
+                      <div className="mt-2">
+                        <Input
+                          type="number"
+                          id={field.name}
+                          name={field.name}
+                          placeholder="Protein (g)"
+                          size="lg"
+                          value={field.state.value ?? ""}
+                          onChange={(e) => {
+                            const newValue =
+                              e.target.value === ""
+                                ? null
+                                : Number(e.target.value);
+                            field.handleChange(newValue);
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </form.Field>
+              </div>
+              <div className="min-w-0">
+                <form.Field name="carbs">
+                  {(field) => (
+                    <div className="min-w-0">
+                      <label htmlFor={field.name} className="font-bold">
+                        Carbs (g)
+                      </label>
+                      <div className="mt-2">
+                        <Input
+                          type="number"
+                          id={field.name}
+                          name={field.name}
+                          placeholder="Carbs (g)"
+                          size="lg"
+                          value={field.state.value ?? ""}
+                          onChange={(e) => {
+                            const newValue =
+                              e.target.value === ""
+                                ? null
+                                : Number(e.target.value);
+                            field.handleChange(newValue);
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </form.Field>
+              </div>
+              <div className="min-w-0">
+                <form.Field name="fat">
+                  {(field) => (
+                    <div className="min-w-0">
+                      <label htmlFor={field.name} className="font-bold">
+                        Fat (g)
+                      </label>
+                      <div className="mt-2">
+                        <Input
+                          type="number"
+                          id={field.name}
+                          name={field.name}
+                          placeholder="Fat (g)"
+                          size="lg"
+                          value={field.state.value ?? ""}
+                          onChange={(e) => {
+                            const newValue =
+                              e.target.value === ""
+                                ? null
+                                : Number(e.target.value);
+                            field.handleChange(newValue);
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </form.Field>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -572,26 +607,26 @@ const RecipeForm = ({
             >
               {(field) => (
                 <>
-                  <Card className="border-border bg-forked-background">
-                    <CardHeader className="flex flex-row items-center justify-between">
-                      <CardTitle className="text-xl text-foreground">
-                        Instructions
-                      </CardTitle>
-                      <Button
-                        disabled={field.state.meta.errors?.length > 0}
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          field.pushValue({
-                            id: undefined,
-                            name: "",
-                            order: field.state.value?.length ?? 0,
-                            steps: [],
-                          });
-                        }}
-                      >
-                        <Plus className="h-4 w-4" />
-                      </Button>
+                  <Card variant="surface">
+                    <CardHeader>
+                      <div className="flex items-center justify-between gap-4">
+                        <CardTitle size="lg">Instructions</CardTitle>
+                        <Button
+                          disabled={field.state.meta.errors?.length > 0}
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            field.pushValue({
+                              id: undefined,
+                              name: "",
+                              order: field.state.value?.length ?? 0,
+                              steps: [],
+                            });
+                          }}
+                        >
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-6">
@@ -610,7 +645,7 @@ const RecipeForm = ({
                                       type="text"
                                       id={sectionNameField.name}
                                       name={sectionNameField.name}
-                                      className="w-full px-4 py-3 text-foreground"
+                                      size="lg"
                                       value={sectionNameField.state.value}
                                       onBlur={sectionNameField.handleBlur}
                                       onChange={(e) =>
@@ -722,12 +757,11 @@ const RecipeForm = ({
                                                   <Textarea
                                                     name={`instructionSections[${sectionIndex}].steps[${stepIndex}].content`}
                                                     id={`instructionSections[${sectionIndex}].steps[${stepIndex}].content`}
-                                                    className={`m-0 w-full px-4 py-3 text-foreground ${
+                                                    size="lg"
+                                                    aria-invalid={
                                                       stepField.state.meta
-                                                        .errors.length
-                                                        ? "border-red-400"
-                                                        : null
-                                                    }`}
+                                                        .errors.length > 0
+                                                    }
                                                     value={
                                                       stepField.state.value
                                                     }
@@ -790,11 +824,7 @@ const RecipeForm = ({
       <form.Subscribe<boolean> selector={({ isDirty }) => isDirty}>
         {renderBeforeForm}
       </form.Subscribe>
-      <FieldSet
-        disabled={isLoading}
-        aria-label="Recipe details"
-        className="min-w-0"
-      >
+      <FieldSet disabled={isLoading} aria-label="Recipe details">
         {recipeForm}
       </FieldSet>
     </>
