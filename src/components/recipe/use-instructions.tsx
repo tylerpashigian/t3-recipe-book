@@ -7,6 +7,7 @@ import {
   PopoverTrigger,
 } from "~/components/UI/popover";
 import { type Ingredient } from "~/models/ingredient";
+import { type Recipe } from "~/models/recipe";
 import { formatIngredientAmount } from "./utils/ingredient-display";
 import { toFirstLetterUppercase } from "~/utils/string";
 
@@ -24,7 +25,9 @@ const ingredientStopWords = new Set([
 ]);
 
 type IngredientMatchEntry = {
+  id: string;
   name: string;
+  sectionName: string;
   quantity: number | null;
   unit: string | null;
   notes: string | null;
@@ -72,10 +75,15 @@ const isPhraseSeparator = (separator: string) =>
 
 type Props = {
   ingredients: Ingredient[];
+  ingredientSections: Recipe["ingredientSections"];
   scalingOption: number;
 };
 
-export const useInstructions = ({ ingredients, scalingOption }: Props) => {
+export const useInstructions = ({
+  ingredients,
+  ingredientSections,
+  scalingOption,
+}: Props) => {
   const { ingredientPhraseLookup, ingredientTokenLookup, maxPhraseTokens } =
     React.useMemo(() => {
       const phraseLookup: IngredientLookup = {
@@ -87,6 +95,9 @@ export const useInstructions = ({ ingredients, scalingOption }: Props) => {
         inflected: new Map(),
       };
       let maxTokens = 1;
+      const sectionNames = new Map(
+        ingredientSections.map(({ id, name }) => [id, name]),
+      );
 
       const addLookupEntry = (
         map: Map<string, IngredientMatchEntry[]>,
@@ -95,11 +106,7 @@ export const useInstructions = ({ ingredients, scalingOption }: Props) => {
       ) => {
         const existing = map.get(key);
         if (existing) {
-          if (
-            !existing.some(
-              (item) => item.name.toLowerCase() === entry.name.toLowerCase(),
-            )
-          ) {
+          if (!existing.some((item) => item.id === entry.id)) {
             existing.push(entry);
           }
         } else {
@@ -128,7 +135,9 @@ export const useInstructions = ({ ingredients, scalingOption }: Props) => {
         }
 
         const ingredientEntry = {
+          id: ingredient.id,
           name,
+          sectionName: sectionNames.get(ingredient.sectionId)?.trim() ?? "",
           quantity: ingredient.quantity ?? null,
           unit: ingredient.unit ?? null,
           notes: ingredient.notes?.trim() ? ingredient.notes.trim() : null,
@@ -160,7 +169,7 @@ export const useInstructions = ({ ingredients, scalingOption }: Props) => {
         ingredientTokenLookup: tokenLookup,
         maxPhraseTokens: maxTokens,
       };
-    }, [ingredients]);
+    }, [ingredients, ingredientSections]);
 
   const renderInstructionContent = React.useCallback(
     (content: string) => {
@@ -260,6 +269,7 @@ export const useInstructions = ({ ingredients, scalingOption }: Props) => {
 
         const endIndex = matches[index + matchedLength - 1]?.end;
         const matchedText = content.slice(startIndex, endIndex);
+        const showSections = (matchedIngredients?.length ?? 0) > 1;
 
         parts.push(
           <Popover key={`${startIndex}-${matchedText}`}>
@@ -283,7 +293,12 @@ export const useInstructions = ({ ingredients, scalingOption }: Props) => {
                     scalingOption,
                   );
                   return (
-                    <li key={ingredient.normalizedName} className="space-y-0.5">
+                    <li key={ingredient.id} className="space-y-0.5">
+                      {showSections ? (
+                        <p className="text-xs font-semibold text-muted-foreground">
+                          {ingredient.sectionName || "Ingredients"}
+                        </p>
+                      ) : null}
                       <p>
                         <span className="font-medium text-foreground">
                           {toFirstLetterUppercase(ingredient.name)}

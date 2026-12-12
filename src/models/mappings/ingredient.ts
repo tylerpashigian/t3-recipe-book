@@ -14,22 +14,24 @@ export const convertIngredientSchemaToIngredientSummary = (
 export const convertIngredientSchemaToIngredient = (
   ingredient: IngredientSchemaResponseType,
 ) => ({
-  id: ingredient.ingredientId,
-  name: ingredient.name,
+  id: ingredient.id,
+  ingredientId: ingredient.ingredientId,
+  name: ingredient.ingredient.name,
   quantity: ingredient.quantity,
   unit: ingredient.unit,
   notes: ingredient.notes ?? null,
+  sectionId: ingredient.sectionId,
   recipeId: ingredient.recipeId,
 });
 
 export const convertIngredientFormToIngredientRequest = (
   ingredient: IngredientFormModel,
-  recipeId: string | undefined,
 ) => ({
-  ingredientId: ingredient.id ?? undefined,
-  name: ingredient.name,
+  lineId: ingredient.lineId,
+  ingredientId: ingredient.ingredientId,
+  newIngredientName: ingredient.newIngredientName,
   quantity: ingredient.quantity === 0 ? null : ingredient.quantity,
   unit: ingredient.unit?.trim() ? ingredient.unit.trim() : null,
   notes: ingredient.notes?.trim() ? ingredient.notes.trim() : null,
-  recipeId: recipeId,
+  sectionId: ingredient.sectionId,
 });

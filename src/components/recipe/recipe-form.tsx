@@ -1,23 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
-import toast from "react-hot-toast";
-import { type FieldApi, useForm } from "@tanstack/react-form";
+import { useForm } from "@tanstack/react-form";
 import { IoClose } from "react-icons/io5";
-import { MdOutlineEdit } from "react-icons/md";
 import { Plus } from "lucide-react";
 
+import { useViewportPosition } from "~/hooks/use-viewport-position";
 import { Button } from "~/components/UI/button";
+import { FieldSet } from "~/components/UI/field";
 import { Input } from "~/components/UI/input";
 import Separator from "~/components/UI/separator";
 import { Combobox, type OptionType } from "~/components/UI/combobox";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
 import { Textarea } from "../UI/textarea";
-import {
-  type IngredientSummary,
-  type IngredientFormModel,
-} from "~/models/ingredient";
+import { RecipeUrlSchema } from "~/server/api/models/recipe-url";
+import { type IngredientSummary } from "~/models/ingredient";
 import type {
   Recipe,
   Category,
@@ -29,134 +27,122 @@ import {
   convertRecipeToRecipeForm,
   optionToCategory,
 } from "~/models/mappings/recipe";
-import IngredientForm from "./ingredient-form";
-import IngredientPopover from "./ingredient-popover";
-import { formatIngredientAmount } from "~/components/recipe/utils/ingredient-display";
-import { toFirstLetterUppercase } from "~/utils/string";
-
-export enum IngredientFormType {
-  Add,
-  Edit,
-}
+import RecipeIngredientSections, {
+  ingredientSectionIssues,
+} from "./recipe-ingredient-sections";
 
 type Props = {
   categories?: Category[];
   allIngredients?: IngredientSummary[];
   recipe?: Recipe;
+  draft?: RecipeFormModel;
   isLoading?: boolean;
+  isOpeningRecipe?: boolean;
+  renderBeforeForm?: (isDirty: boolean) => ReactNode;
   onSubmit?: (recipe: RecipeFormModel) => Promise<void> | void;
   onCancel?: () => Promise<void> | void;
 };
 
+function recipeIssues(
+  values: RecipeFormModel,
+  catalogNames: ReadonlyMap<string, string>,
+) {
+  const issues = ingredientSectionIssues(values, catalogNames);
+  if (!values.name.trim()) issues.push("Enter a recipe name.");
+  if (
+    values.sourceUrl?.trim() &&
+    !RecipeUrlSchema.safeParse(values.sourceUrl).success
+  ) {
+    issues.push("Enter a valid recipe source URL.");
+  }
+  const unresolved = values.ingredients.filter(
+    ({ ingredientId, newIngredientName }) =>
+      !ingredientId && !newIngredientName?.trim(),
+  ).length;
+  if (unresolved)
+    issues.push(
+      `Choose a match for ${unresolved} ingredient${
+        unresolved === 1 ? "" : "s"
+      }.`,
+    );
+  if (
+    values.ingredients.some(
+      ({ unit, quantity }) =>
+        (unit !== null && !unit.trim()) ||
+        (quantity !== null && (!Number.isFinite(quantity) || quantity < 0)),
+    )
+  )
+    issues.push("Check ingredient quantities and units.");
+  if (
+    [
+      values.servings,
+      values.prepTime,
+      values.cookTime,
+      values.calories,
+      values.protein,
+      values.carbs,
+      values.fat,
+    ].some((value) => value != null && (!Number.isInteger(value) || value < 0))
+  ) {
+    issues.push(
+      "Use whole, nonnegative numbers for servings, timing and nutrition.",
+    );
+  }
+  if (
+    values.instructionSections.some(
+      ({ steps }) =>
+        !steps.length || steps.some(({ content }) => !content.trim()),
+    )
+  )
+    issues.push("Add at least one non-empty step to each instruction section.");
+  return issues;
+}
+
 const RecipeForm = ({
   recipe,
+  draft,
   allIngredients = [],
   categories = [],
   isLoading = false,
+  isOpeningRecipe = false,
+  renderBeforeForm,
   onSubmit,
   onCancel,
 }: Props) => {
-  const [ingredientIndex, setIngredientIndex] = useState<number | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  // Account for the fixed navbar when the top save action scrolls behind it.
+  const { ref: topSaveAction, isAbove: showSaveFooter } =
+    useViewportPosition(80);
+  const { ref: formEnd, isVisible: atFormEnd } = useViewportPosition();
+  const saveIssuesId = useId();
+
+  const catalogNames = new Map(
+    allIngredients.map(({ id, name }) => [id, name]),
+  );
 
   const form = useForm<RecipeFormModel>({
-    defaultValues: { ...convertRecipeToRecipeForm(recipe) },
+    defaultValues: draft ?? convertRecipeToRecipeForm(recipe),
     onSubmit: async ({ value }) => {
       await onSubmitHandler(value);
     },
   });
 
-  const deleteIngredient = (index: number) => {
-    // if (!id) return;
-    // const index = (form.getFieldValue("ingredients") ?? []).findIndex(
-    //   (ingredient) => ingredient.ingredientId === id,
-    // );
-    form.fieldInfo.ingredients.instance
-      ?.removeValue(index)
-      .catch(() => toast.error("Error deleting ingredient"));
-  };
-
   const onSubmitHandler = async (value: RecipeFormModel) => {
+    if (recipeIssues(value, catalogNames).length) return;
     try {
       await onSubmit?.(value);
-      form.reset();
+      if (recipe) form.reset();
     } catch (error) {
       console.log(error);
     }
   };
 
-  const [isCreatingIngredient, setIsCreatingIngredient] = useState(false);
-  const [tempIngredient, setTempIngredient] = useState<
-    IngredientFormModel | undefined
-  >(undefined);
-
   const isCreating = recipe === undefined;
-  const buttonText = isCreating ? "Create" : "Update";
-
-  const addIngredientButton = (
-    field: FieldApi<
-      RecipeFormModel,
-      "ingredients",
-      undefined,
-      undefined,
-      IngredientFormModel[]
-    >,
-  ) => {
-    return (
-      <Button
-        variant={"ghost"}
-        onClick={(e) => {
-          e.preventDefault();
-          setIsCreatingIngredient(true);
-
-          field.pushValue({
-            recipeId: recipe?.id,
-            name: "",
-            quantity: null,
-            unit: null,
-            notes: null,
-          });
-          // I need to get the new index in the ingredients array here to set
-          // the ingredientIndex globally which triggers the modal opening
-          // How can I confirm the value has been added before searching?
-          // const index = form.state.values.ingredients?.findIndex(
-          //   (ingredient) => ingredient.ingredientId === ingredientId,
-          // );
-
-          // if (index !== undefined) setIngredientIndex(index);
-          setIngredientIndex(field.state.value.length - 1);
-          setIsOpen(true);
-        }}
-      >
-        <Plus className="h-4 w-4" />
-      </Button>
-    );
-  };
-
-  // TODO figure out how to handle this without recreating the whole array
-  const handleIngredientCancel = (index: number) => {
-    const updatedIngredients = [...(form.state.values.ingredients ?? [])];
-    if (tempIngredient) {
-      // form.setFieldValue(`ingredients[${index}]`, tempValue);
-      updatedIngredients[index] = tempIngredient;
-      form.setFieldValue("ingredients", updatedIngredients);
-      // Restoring the array does not rerun nested field validators.
-      void form.validateField(`ingredients[${index}].unit`, "change");
-      setIsCreatingIngredient(false);
-    }
-  };
-
-  const onCancelIngredient = () => {
-    // Is there a better way to do this?
-    setTimeout(() => {
-      isCreatingIngredient
-        ? ingredientIndex !== null && deleteIngredient(ingredientIndex)
-        : ingredientIndex !== null && handleIngredientCancel(ingredientIndex);
-      setIsCreatingIngredient(false);
-      setIngredientIndex(null);
-      setTempIngredient(undefined);
-    }, 100);
-  };
+  const submitLabels = draft
+    ? { idle: "Save recipe", pending: "Saving…" }
+    : isCreating
+    ? { idle: "Create", pending: "Creating…" }
+    : { idle: "Update", pending: "Updating…" };
 
   const sectionValidators = (sections: InstructionSectionFormModel[]) => {
     const hasInvalidSection = sections.some(
@@ -170,18 +156,91 @@ const RecipeForm = ({
       : undefined;
   };
 
-  return (
+  const renderSaveAction = (docked: boolean) => (
+    <form.Subscribe>
+      {({ canSubmit, isSubmitting, isTouched, isDirty, values }) => {
+        const announce = docked || !showSaveFooter;
+        const issues = isOpeningRecipe
+          ? []
+          : recipeIssues(values, catalogNames);
+        const showIssues = (Boolean(draft) || isTouched) && issues.length > 0;
+        const action = isOpeningRecipe ? (
+          <p
+            role={announce ? "status" : undefined}
+            className="py-2 text-sm text-foreground"
+          >
+            Recipe saved. Opening…
+          </p>
+        ) : (
+          <Button
+            type="submit"
+            className={docked ? "w-full sm:w-auto" : undefined}
+            disabled={
+              isLoading ||
+              !canSubmit ||
+              isSubmitting ||
+              (!draft && (!isTouched || !isDirty)) ||
+              isOpen ||
+              issues.length > 0
+            }
+          >
+            {isSubmitting ? submitLabels.pending : submitLabels.idle}
+          </Button>
+        );
+
+        if (docked) {
+          return (
+            <div className="grid items-center gap-2 sm:flex sm:justify-between sm:gap-4">
+              {showIssues ? (
+                <div
+                  className="min-w-0 text-sm text-destructive"
+                  aria-live="polite"
+                >
+                  <p>{issues[0]}</p>
+                  {issues.length > 1 ? (
+                    <a className="underline" href={`#${saveIssuesId}`}>
+                      View all {issues.length} issues
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="sm:ml-auto sm:shrink-0">{action}</div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <div ref={topSaveAction}>{action}</div>
+            {showIssues ? (
+              <ul
+                id={saveIssuesId}
+                className="scroll-mt-24 text-sm text-destructive"
+                aria-live={announce ? "polite" : undefined}
+              >
+                {issues.map((issue) => (
+                  <li key={issue}>{issue}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        );
+      }}
+    </form.Subscribe>
+  );
+
+  const recipeForm = (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        if (isOpen) return;
+        if (isOpen || isLoading) return;
 
         void form.handleSubmit();
       }}
       className="w-full space-y-2"
     >
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="relative mx-auto max-w-6xl space-y-6">
         <div className="flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-forked-accent">
@@ -197,40 +256,27 @@ const RecipeForm = ({
           </div>
           <div className="flex flex-wrap gap-2">
             {!isCreating && (
-              <Button variant={"secondary"} onClick={onCancel}>
+              <Button type="button" variant={"secondary"} onClick={onCancel}>
                 <>Cancel</>
               </Button>
             )}
-            <form.Subscribe
-              selector={(state) =>
-                [
-                  state.canSubmit,
-                  state.isSubmitting,
-                  state.isTouched,
-                  state.isDirty,
-                ] as const
-              }
-            >
-              {([canSubmit, isSubmitting, isTouched, isDirty]) => {
-                return (
-                  <Button
-                    type="submit"
-                    disabled={
-                      isLoading ||
-                      !canSubmit ||
-                      isSubmitting ||
-                      !isTouched ||
-                      !isDirty ||
-                      isOpen
-                    }
-                  >
-                    <>{isLoading ? "Loading" : buttonText}</>
-                  </Button>
-                );
-              }}
-            </form.Subscribe>
+            {renderSaveAction(false)}
           </div>
         </div>
+
+        {draft?.sourceUrl ? (
+          <p className="text-sm text-forked-secondary-foreground">
+            Review the imported draft before saving.{" "}
+            <a
+              href={draft.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              Open original recipe
+            </a>
+          </p>
+        ) : null}
 
         <Separator />
 
@@ -251,7 +297,9 @@ const RecipeForm = ({
                 name="name"
                 validators={{
                   onChange: ({ value }) =>
-                    value === "" ? "Please enter a recipe name" : undefined,
+                    value.trim() === ""
+                      ? "Please enter a recipe name"
+                      : undefined,
                 }}
               >
                 {(field) => (
@@ -279,11 +327,54 @@ const RecipeForm = ({
             </div>
 
             <div>
+              <form.Field name="sourceUrl">
+                {(field) => {
+                  const invalid =
+                    Boolean(field.state.value?.trim()) &&
+                    !RecipeUrlSchema.safeParse(field.state.value).success;
+                  return (
+                    <>
+                      <label htmlFor={field.name} className="font-bold">
+                        Source URL (optional)
+                      </label>
+                      <Input
+                        type="url"
+                        id={field.name}
+                        name={field.name}
+                        maxLength={2048}
+                        placeholder="https://example.com/recipe"
+                        className="mt-2 w-full px-4 py-3 text-foreground"
+                        value={field.state.value ?? ""}
+                        onBlur={field.handleBlur}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                        aria-invalid={invalid}
+                        aria-describedby={
+                          invalid ? "source-url-error" : undefined
+                        }
+                      />
+                      {invalid ? (
+                        <p
+                          id="source-url-error"
+                          className="mt-2 text-sm text-destructive"
+                        >
+                          Enter a valid public recipe URL.
+                        </p>
+                      ) : null}
+                    </>
+                  );
+                }}
+              </form.Field>
+            </div>
+
+            <div>
               <form.Field name="categories">
                 {(field) => (
                   <>
                     <label className="font-bold">Recipe Categories</label>
                     <Combobox
+                      aria-label="Recipe Categories"
                       className="mt-2"
                       options={[...(categories ?? []).map(categoryToOption)]}
                       selected={(field.state.value ?? []).map(categoryToOption)}
@@ -510,99 +601,15 @@ const RecipeForm = ({
 
         {/* Main Content Grid */}
         <div className="grid gap-6 lg:grid-cols-3">
-          {/* Ingredients */}
           <div className="lg:col-span-1">
-            <form.Field name="ingredients" mode="array">
-              {(field) => {
-                return (
-                  <>
-                    <Card className="border-border bg-forked-background">
-                      <CardHeader className="flex w-full flex-row items-center justify-between">
-                        <div className="flex w-full items-center justify-between">
-                          <CardTitle className="text-xl text-foreground">
-                            Ingredients
-                          </CardTitle>
-                          {addIngredientButton(field)}
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          {(field.state.value ?? []).map(
-                            (ingredient: IngredientFormModel, i) => {
-                              const name = toFirstLetterUppercase(
-                                ingredient.name,
-                              );
-                              const quantityWithUnit =
-                                formatIngredientAmount(ingredient);
-                              return (
-                                <div
-                                  className="flex items-center justify-between"
-                                  key={`ingredients[${i}].name`}
-                                >
-                                  <p className="min-w-0 break-words text-sm leading-relaxed text-forked-secondary-foreground">
-                                    {name}
-                                    {quantityWithUnit
-                                      ? ` (${quantityWithUnit})`
-                                      : null}
-                                    {ingredient.notes?.trim() ? (
-                                      <span className="block whitespace-pre-wrap text-xs text-muted-foreground">
-                                        {ingredient.notes}
-                                      </span>
-                                    ) : null}
-                                  </p>
-                                  <div className="flex shrink-0 gap-2 hover:cursor-pointer">
-                                    <Button
-                                      variant={"ghost"}
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        setTempIngredient(ingredient);
-                                        setIngredientIndex(i);
-                                        setIsOpen(true);
-                                      }}
-                                    >
-                                      <MdOutlineEdit />
-                                    </Button>
-                                    <Button
-                                      variant={"ghost"}
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        deleteIngredient(i);
-                                      }}
-                                    >
-                                      <IoClose />
-                                    </Button>
-                                  </div>
-                                </div>
-                              );
-                            },
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <IngredientPopover
-                      isOpen={isOpen}
-                      setIsOpen={setIsOpen}
-                      onCancel={onCancelIngredient}
-                      key={ingredientIndex}
-                    >
-                      <IngredientForm
-                        allIngredients={allIngredients}
-                        key={ingredientIndex}
-                        i={ingredientIndex}
-                        form={form}
-                        onEditIngredient={() => {
-                          setIsOpen((prev) => !prev);
-                          setIsCreatingIngredient(false);
-                          setIngredientIndex(null);
-                        }}
-                      />
-                    </IngredientPopover>
-                  </>
-                );
-              }}
-            </form.Field>
+            <RecipeIngredientSections
+              form={form}
+              allIngredients={allIngredients}
+              catalogNames={catalogNames}
+              isEditorOpen={isOpen}
+              setIsEditorOpen={setIsOpen}
+              showOriginalLines={Boolean(draft)}
+            />
           </div>
 
           <div className="lg:col-span-2">
@@ -622,6 +629,7 @@ const RecipeForm = ({
                         Instructions
                       </CardTitle>
                       <Button
+                        size="icon"
                         disabled={field.state.meta.errors?.length > 0}
                         variant="ghost"
                         onClick={(e) => {
@@ -669,6 +677,7 @@ const RecipeForm = ({
                                 </form.Field>
                                 <Button
                                   variant={"ghost"}
+                                  size="icon"
                                   onClick={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
@@ -708,6 +717,7 @@ const RecipeForm = ({
                                   <div className="space-y-4">
                                     <div className="flex justify-end">
                                       <Button
+                                        size="icon"
                                         variant="ghost"
                                         onClick={(e) => {
                                           e.preventDefault();
@@ -749,6 +759,7 @@ const RecipeForm = ({
                                                     </p>
                                                     <Button
                                                       variant={"ghost"}
+                                                      size="icon"
                                                       onClick={(e) => {
                                                         e.preventDefault();
                                                         e.stopPropagation();
@@ -823,8 +834,41 @@ const RecipeForm = ({
             </form.Field>
           </div>
         </div>
+        {showSaveFooter ? (
+          <div className="pointer-events-none sticky bottom-0 z-30 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <div
+              className={`pointer-events-auto p-2 transition duration-300 ease-in-out motion-reduce:transition-none ${
+                atFormEnd ? "border border-transparent" : "frosted-bar"
+              }`}
+            >
+              {renderSaveAction(true)}
+            </div>
+          </div>
+        ) : null}
+        <div
+          ref={formEnd}
+          aria-hidden="true"
+          className="absolute bottom-0 h-px w-px"
+        />
       </div>
     </form>
+  );
+
+  if (!renderBeforeForm) return recipeForm;
+
+  return (
+    <>
+      <form.Subscribe<boolean> selector={({ isDirty }) => isDirty}>
+        {renderBeforeForm}
+      </form.Subscribe>
+      <FieldSet
+        disabled={isLoading}
+        aria-label="Recipe details"
+        className="min-w-0"
+      >
+        {recipeForm}
+      </FieldSet>
+    </>
   );
 };
 

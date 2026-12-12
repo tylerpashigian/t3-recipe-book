@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import { type useForm } from "@tanstack/react-form";
 import { Minus, Plus } from "lucide-react";
@@ -27,14 +27,12 @@ const IngredientForm = ({
 }) => {
   const state = form.useStore();
   const fieldId = useId();
-  const currentUnit = i === null ? null : state.values.ingredients[i]?.unit;
-  const hasEmptyCustomUnit = currentUnit != null && !currentUnit.trim();
-  const [ingredients, setIngredients] = useState(allIngredients);
-  useEffect(() => {
-    setIngredients(allIngredients);
-  }, [allIngredients]);
-
-  const nameError = "Please enter an ingredient name";
+  const ingredient = i === null ? undefined : state.values.ingredients[i];
+  const selected = allIngredients.find(
+    ({ id }) => id === ingredient?.ingredientId,
+  );
+  const hasEmptyCustomUnit =
+    ingredient?.unit != null && !ingredient.unit.trim();
 
   const [quantityIncrement, setQuantityIncrement] = useState<
     number | undefined
@@ -46,61 +44,63 @@ const IngredientForm = ({
     <>
       {i !== null ? (
         <div className="flex w-full items-center justify-between gap-2">
-          <div
-            key={`ingredients[${i}].name`}
-            className="flex w-full flex-col items-center justify-between gap-2"
-          >
+          <div className="flex w-full flex-col items-center justify-between gap-2">
             <div className="flex w-full min-w-0 flex-col gap-2">
-              <form.Field
-                key={`ingredients[${i}].name`}
-                name={`ingredients[${i}].name`}
-                validators={{
-                  onChange: ({ value }) =>
-                    value === "" ? nameError : undefined,
-                }}
-              >
-                {(subfield) => {
-                  return (
-                    <div className="flex flex-col gap-2">
-                      <Combobox
-                        aria-label="Ingredient name"
-                        isMultiSelect={false}
-                        allowsCustomValue={true}
-                        options={ingredients.map((ingredient) => ({
-                          label: toFirstLetterUppercase(ingredient.name),
-                          value: ingredient.name,
-                        }))}
-                        selected={
-                          subfield.state.value !== ""
-                            ? [
-                                {
-                                  label: toFirstLetterUppercase(
-                                    subfield.state.value,
-                                  ),
-                                  value: subfield.state.value?.toLowerCase(),
-                                },
-                              ]
-                            : []
-                        }
-                        onChange={(ingredients) => {
-                          const ingredient = ingredients.length
-                            ? ingredients[0]
-                            : undefined;
-                          !!ingredient &&
-                            subfield.handleChange(ingredient.label);
-                        }}
-                        placeholder="Select an Ingredient..."
-                      />
-                      {!subfield.state.value ? (
-                        <p className="text-xs text-red-400">
-                          Name is required, closing without a name will remove
-                          ingredient
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                }}
-              </form.Field>
+              <div className="space-y-2">
+                <p className="font-bold">Pantry ingredient</p>
+                <Combobox
+                  aria-label="Pantry ingredient"
+                  isMultiSelect={false}
+                  allowsCustomValue
+                  options={allIngredients.map(({ id, name }) => ({
+                    label: toFirstLetterUppercase(name),
+                    value: id,
+                  }))}
+                  selected={
+                    ingredient?.newIngredientName
+                      ? [
+                          {
+                            label: ingredient.newIngredientName,
+                            value: ingredient.newIngredientName,
+                          },
+                        ]
+                      : ingredient?.ingredientId
+                      ? [
+                          {
+                            label: toFirstLetterUppercase(
+                              selected?.name ?? ingredient.name,
+                            ),
+                            value: ingredient.ingredientId,
+                          },
+                        ]
+                      : []
+                  }
+                  onChange={([option]) => {
+                    if (!option || !ingredient) return;
+                    void form.replaceFieldValue("ingredients", i, {
+                      ...ingredient,
+                      ingredientId: option.isNew ? undefined : option.value,
+                      newIngredientName: option.isNew
+                        ? option.label
+                        : undefined,
+                      name: option.label,
+                    });
+                  }}
+                  placeholder="Select an ingredient"
+                />
+                {ingredient?.newIngredientName ? (
+                  <p className="text-xs text-muted-foreground">
+                    {ingredient.newIngredientName.length > 250
+                      ? "Enter an ingredient name of 250 characters or fewer."
+                      : "Added when you save the recipe."}
+                  </p>
+                ) : null}
+              </div>
+              {ingredient?.originalLine ? (
+                <p className="text-sm text-muted-foreground">
+                  Original line: {ingredient.originalLine}
+                </p>
+              ) : null}
               <p>
                 <span className="font-bold">Quantity: </span>
                 <span>
@@ -226,7 +226,14 @@ const IngredientForm = ({
               <Button
                 type="button"
                 disabled={
-                  !state.values.ingredients?.[i]?.name || hasEmptyCustomUnit
+                  !ingredient ||
+                  (!ingredient.ingredientId &&
+                    !ingredient.newIngredientName?.trim()) ||
+                  (ingredient.newIngredientName?.length ?? 0) > 250 ||
+                  (ingredient.quantity !== null &&
+                    (!Number.isFinite(ingredient.quantity) ||
+                      ingredient.quantity < 0)) ||
+                  hasEmptyCustomUnit
                 }
                 onClick={(e) => {
                   e.preventDefault();

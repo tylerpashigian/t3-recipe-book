@@ -1,5 +1,8 @@
 import { type IngredientFormModel, type Ingredient } from "./ingredient";
 
+export const maxRecipeIngredients = 150;
+export const maxIngredientSections = 150;
+
 export type FullRecipe = {
   recipe: Recipe;
   author: Author;
@@ -20,7 +23,9 @@ export type Recipe = {
   id: string;
   name: string;
   description: string;
+  sourceUrl?: string | null;
   ingredients: Ingredient[];
+  ingredientSections: IngredientSection[];
   instructionSections: InstructionSection[];
   servings?: number | null;
   prepTime?: number | null;
@@ -39,6 +44,7 @@ export type RecipeFormModel = {
   name: string;
   categories: Category[];
   description: string;
+  sourceUrl?: string | null;
   servings?: number | null;
   prepTime?: number | null;
   cookTime?: number | null;
@@ -48,6 +54,19 @@ export type RecipeFormModel = {
   fat?: number | null;
   instructionSections: InstructionSectionFormModel[];
   ingredients: IngredientFormModel[];
+  ingredientSections: IngredientSection[];
+};
+
+export type IngredientSection = {
+  id: string;
+  name: string;
+  order: number;
+};
+
+export const defaultIngredientSection: IngredientSection = {
+  id: "default",
+  name: "",
+  order: 0,
 };
 
 export type InstructionStepFormModel = {

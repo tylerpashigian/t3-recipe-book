@@ -1,28 +1,8 @@
 import { useId, useState } from "react";
 
+import { ingredientUnits } from "~/utils/ingredient-units";
 import { badgeVariants } from "../UI/badge";
 import { Input } from "../UI/input";
-
-const ingredientUnits: string[] = [
-  "cups",
-  "tbsp",
-  "tsp",
-  "liter",
-  "milliliter",
-  "fluid ounce",
-  "pint",
-  "quart",
-  "gallon",
-  "gram",
-  "kilogram",
-  "ounce",
-  "pound",
-  "cloves",
-  "dash",
-  "pinch",
-  "drop",
-  "stick",
-];
 
 const IngredientUnitField = ({
   value,

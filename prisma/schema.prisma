@@ -40,14 +40,16 @@ model Session {
 }
 
 model User {
-  id            String           @id @default(cuid())
-  name          String?
-  email         String?          @unique
-  emailVerified DateTime?
-  image         String?
-  accounts      Account[]
-  sessions      Session[]
-  favorites     RecipeFavorite[]
+  id                   String                @id @default(cuid())
+  name                 String?
+  email                String?               @unique
+  emailVerified        DateTime?
+  image                String?
+  accounts             Account[]
+  sessions             Session[]
+  favorites            RecipeFavorite[]
+  recipeImportUsage    RecipeImportUsage[]
+  recipeImportReceipts RecipeImportReceipt[]
 
   // New fields for local credentials
   username String? @unique
@@ -62,6 +64,35 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+model RecipeImportUsage {
+  userId     String
+  monthStart DateTime @db.Date
+  savedCount Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, monthStart])
+}
+
+/// Single-use receipt issued for an import preview.
+/// `usedAt` records when the preview was successfully saved as a recipe.
+model RecipeImportReceipt {
+  id        String    @id @default(uuid())
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model RecipeImportRateLimit {
+  key         String   @id
+  windowStart DateTime
+  attempts    Int
+}
+
 model Recipe {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -69,6 +100,7 @@ model Recipe {
 
   name        String
   description String
+  sourceUrl   String?
   authorId    String
   servings    Int?
   prepTime    Int?
@@ -80,6 +112,7 @@ model Recipe {
   fiber       Int?
 
   ingredients         IngredientInRecipe[]
+  ingredientSections  RecipeIngredientSection[]
   categories          RecipeCategory[]
   favorites           RecipeFavorite[]
   instructionSections RecipeInstructionSection[]
@@ -109,17 +142,35 @@ model Ingredient {
 }
 
 model IngredientInRecipe {
-  ingredientId String  @default(cuid())
-  recipeId     String  @default(cuid())
-  name         String
+  id           String  @id @default(cuid())
+  ingredientId String
+  recipeId     String
+  sectionId    String
+  order        Int
   quantity     Float?
   unit         String?
   notes        String?
 
   ingredient Ingredient @relation(fields: [ingredientId], references: [id])
   recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  section    RecipeIngredientSection @relation(fields: [sectionId, recipeId], references: [id, recipeId], onDelete: Cascade)
 
-  @@id([ingredientId, recipeId])
+  @@unique([sectionId, ingredientId])
+  @@index([ingredientId, recipeId])
+  @@index([recipeId, order])
+}
+
+model RecipeIngredientSection {
+  id        String @id @default(cuid())
+  recipeId  String
+  name      String @default("")
+  order     Int
+
+  recipe      Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredients IngredientInRecipe[]
+
+  @@unique([id, recipeId])
+  @@index([recipeId, order])
 }
 
 // Needs to be an explicit many to many relation to ensure uniqueness

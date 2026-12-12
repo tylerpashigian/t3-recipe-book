@@ -91,6 +91,12 @@
   }
 }
 
+@layer components {
+  .frosted-bar {
+    @apply rounded-xl border bg-background/70 shadow-lg backdrop-blur-sm;
+  }
+}
+
 /* Remove number input spinner (arrows) in all browsers */
 input[type='number']::-webkit-outer-spin-button,
 input[type='number']::-webkit-inner-spin-button {

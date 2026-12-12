@@ -20,6 +20,7 @@ export const useRecipe = (id?: string | undefined) => {
     isLoading,
     update: update.updateRecipe,
     create: create.createRecipe,
+    isCreated: create.isCreated,
     delete: deleteRecipe.deleteRecipe,
     favorite: details.favoriteRecipe,
     categories: categories.categories,
