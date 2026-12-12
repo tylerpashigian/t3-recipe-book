@@ -12,6 +12,19 @@ Run `pnpm dev` for the interactive Turbo task view. Use `pnpm dev --ui=stream` f
 
 Vercel currently builds `apps/web/package.json` via the repository-root `vercel.json`. Leave the project Root Directory at the repository root while older branches still have the previous layout. Once all deployment branches use this workspace, remove the root builder configuration and set the Vercel Root Directory to `apps/web` with access to files outside it.
 
+## Unit and component tests
+
+Use Node 22.12+ on the 22.x line or Node 24 and run these commands from the workspace root. The tests run without app credentials, a database, or a running Next.js server.
+
+| Command | Scope |
+| --- | --- |
+| `pnpm test` | Both packages through Turborepo |
+| `pnpm test:web` | Web app only |
+| `pnpm test:ui` | Design system only |
+| `pnpm test:watch` | Watch both packages with Vitest |
+
+Colocate tests with their source files. The shared `vitest.config.mts` runs `*.test.ts` in Node and `*.test.tsx` in jsdom. Component tests get jest-dom matchers and automatic cleanup through `tests/setup.ts`. Import test APIs from `vitest`. To focus on one file, run `pnpm test:watch combobox`.
+
 ## Local database
 
 Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the app settings. With the example database URLs, `pnpm local:db` starts a named local Prisma Postgres instance when needed. Keep that terminal open and run the app in a second terminal. The command can also reuse a running local PostgreSQL database configured in `.env.local`. It applies checked-in migrations, generates Prisma Client, and runs the type-checked seed.

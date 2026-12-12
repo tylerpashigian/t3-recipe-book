@@ -18,6 +18,15 @@
     "VERCEL_*"
   ],
   "tasks": {
+    "test": {
+      "dependsOn": ["^test"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.config.mts",
+        "$TURBO_ROOT$/tests/**"
+      ],
+      "outputs": []
+    },
     "build": {
       "dependsOn": ["^typecheck"],
       "cache": false,

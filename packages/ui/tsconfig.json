@@ -16,6 +16,7 @@
     "noUncheckedIndexedAccess": true
   },
   "include": [
+    "../../tests/setup.ts",
     "src/**/*.ts",
     "src/**/*.tsx"
   ]

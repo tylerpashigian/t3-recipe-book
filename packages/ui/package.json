@@ -81,6 +81,7 @@
     }
   },
   "scripts": {
+    "test": "vitest run --config ../../vitest.config.mts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx"
   },

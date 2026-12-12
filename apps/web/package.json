@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test": "vitest run --config ../../vitest.config.mts",
     "build": "next build",
     "dev": "dotenv -e .env.dev -- next dev",
     "local": "dotenv -e .env.local -- next dev",
