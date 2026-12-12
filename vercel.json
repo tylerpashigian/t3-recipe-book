@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "builds": [{ "src": "apps/web/package.json", "use": "@vercel/next" }]
+  "builds": [{ "src": "apps/web/package.json", "use": "@vercel/next" }],
+  "routes": [{ "src": "/(.*)", "dest": "/apps/web/$1" }]
 }
