@@ -7,8 +7,8 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "prisma/schema.prisma"
-      - "prisma/migrations/**"
+      - "apps/web/prisma/schema.prisma"
+      - "apps/web/prisma/migrations/**"
 
 jobs:
   migrate-prod:
@@ -38,4 +38,4 @@ jobs:
       - name: Prisma migrate
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: pnpm prisma migrate deploy --schema prisma/schema.prisma
+        run: pnpm prisma migrate deploy

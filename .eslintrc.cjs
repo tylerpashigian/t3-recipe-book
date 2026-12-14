@@ -1,5 +1,6 @@
 /** @type {import("eslint").Linter.Config} */
 const config = {
+  settings: { next: { rootDir: __dirname + "/apps/web" } },
   parser: "@typescript-eslint/parser",
   parserOptions: {
     project: true,
