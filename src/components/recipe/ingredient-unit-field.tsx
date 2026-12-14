@@ -70,6 +70,7 @@ const IngredientUnitField = ({
         <div className="flex flex-col gap-2">
           <label htmlFor={`${fieldId}-custom-unit`}>Custom unit</label>
           <Input
+            size="sm"
             id={`${fieldId}-custom-unit`}
             value={value ?? ""}
             onChange={(event) => onChange(event.target.value)}

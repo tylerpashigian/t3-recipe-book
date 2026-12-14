@@ -6,6 +6,7 @@ import { Check, ChevronsUpDown, X } from "lucide-react";
 
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { type ComponentProps } from "./component-props";
+import { inputSizes, type InputSizeProps } from "./input-size";
 import { Badge, BadgeButton } from "./badge";
 import {
   Command,
@@ -34,7 +35,7 @@ type ComboboxProps = ComponentProps<{
   "aria-label"?: string;
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
-}>;
+}> & InputSizeProps;
 
 const normalizeLabel = (label: string) =>
   label.trim().replace(/\s+/g, " ").toLowerCase();
@@ -50,6 +51,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       allowsCustomValue = false,
       placeholder = "Select ...",
       disabled = false,
+      size = "md",
       id,
       "aria-label": label = placeholder,
       "aria-labelledby": labelledBy,
@@ -97,7 +99,9 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       >
         <div
           className={cn(
-            "relative flex min-h-[2.5rem] w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium",
+            "relative flex w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium",
+            isMultiSelect ? inputSizes[size].minHeight : inputSizes[size].height,
+            inputSizes[size].padding,
             !disabled && "hover:bg-accent hover:text-accent-foreground",
           )}
         >
@@ -115,7 +119,12 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             className="absolute -inset-px rounded-md ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             disabled={disabled}
           />
-          <div className="pointer-events-none relative flex flex-wrap items-center gap-1">
+          <div
+            className={cn(
+              "pointer-events-none relative flex min-w-0 items-center gap-1",
+              isMultiSelect && "flex-wrap",
+            )}
+          >
             {isMultiSelect
               ? selected.map((item) =>
                   disabled ? (
@@ -144,9 +153,13 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
                   ),
                 )
               : selected.map((item) => (
-                  <span key={item.value}>{item.label}</span>
+                  <span key={item.value} className="truncate">
+                    {item.label}
+                  </span>
                 ))}
-            {selected.length === 0 && <span>{placeholder}</span>}
+            {selected.length === 0 && (
+              <span className="truncate">{placeholder}</span>
+            )}
           </div>
           {selected.length > 0 && (
             <span className="sr-only" id={selectionId}>
@@ -164,6 +177,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
         >
           <Command shouldFilter={false}>
             <CommandInput
+              size={size}
               value={searchValue}
               onValueChange={setSearchValue}
               onBlur={onBlur}

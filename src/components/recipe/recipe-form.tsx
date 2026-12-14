@@ -209,12 +209,19 @@ const RecipeForm = ({
         }
 
         return (
-          <div className="flex flex-col items-start gap-2 sm:items-end">
-            <div ref={topSaveAction}>{action}</div>
+          <div className="flex min-w-0 max-w-full flex-col items-start gap-2 sm:items-end">
+            <div className="flex flex-wrap gap-2">
+              {!isCreating && (
+                <Button type="button" variant="secondary" onClick={onCancel}>
+                  Cancel
+                </Button>
+              )}
+              <div ref={topSaveAction}>{action}</div>
+            </div>
             {showIssues ? (
               <ul
                 id={saveIssuesId}
-                className="scroll-mt-24 text-sm text-destructive"
+                className="scroll-mt-24 break-words text-sm text-destructive sm:text-right"
                 aria-live={announce ? "polite" : undefined}
               >
                 {issues.map((issue) => (
@@ -253,14 +260,7 @@ const RecipeForm = ({
               yours.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {!isCreating && (
-              <Button type="button" variant={"secondary"} onClick={onCancel}>
-                <>Cancel</>
-              </Button>
-            )}
-            {renderSaveAction(false)}
-          </div>
+          {renderSaveAction(false)}
         </div>
 
         {draft?.sourceUrl ? (
@@ -297,7 +297,9 @@ const RecipeForm = ({
                   name="name"
                   validators={{
                     onChange: ({ value }) =>
-                      value.trim() === "" ? "Please enter a recipe name" : undefined,
+                      value.trim() === ""
+                        ? "Please enter a recipe name"
+                        : undefined,
                   }}
                 >
                   {(field) => (
@@ -309,7 +311,6 @@ const RecipeForm = ({
                         <Input
                           type="text"
                           id={field.name}
-                          size="lg"
                           name={field.name}
                           value={field.state.value}
                           onBlur={field.handleBlur}
@@ -326,49 +327,48 @@ const RecipeForm = ({
                 </form.Field>
               </div>
 
-            <div>
-              <form.Field name="sourceUrl">
-                {(field) => {
-                  const invalid =
-                    Boolean(field.state.value?.trim()) &&
-                    !RecipeUrlSchema.safeParse(field.state.value).success;
-                  return (
-                    <>
-                      <label htmlFor={field.name} className="font-bold">
-                        Source URL (optional)
-                      </label>
-                      <div className="mt-2">
-                      <Input
-                        size="lg"
-                        type="url"
-                        id={field.name}
-                        name={field.name}
-                        maxLength={2048}
-                        placeholder="https://example.com/recipe"
-                        value={field.state.value ?? ""}
-                        onBlur={field.handleBlur}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
-                        aria-invalid={invalid}
-                        aria-describedby={
-                          invalid ? "source-url-error" : undefined
-                        }
-                      />
-                      </div>
-                      {invalid ? (
-                        <p
-                          id="source-url-error"
-                          className="mt-2 text-sm text-destructive"
-                        >
-                          Enter a valid public recipe URL.
-                        </p>
-                      ) : null}
-                    </>
-                  );
-                }}
-              </form.Field>
-            </div>
+              <div>
+                <form.Field name="sourceUrl">
+                  {(field) => {
+                    const invalid =
+                      Boolean(field.state.value?.trim()) &&
+                      !RecipeUrlSchema.safeParse(field.state.value).success;
+                    return (
+                      <>
+                        <label htmlFor={field.name} className="font-bold">
+                          Source URL (optional)
+                        </label>
+                        <div className="mt-2">
+                          <Input
+                            type="url"
+                            id={field.name}
+                            name={field.name}
+                            maxLength={2048}
+                            placeholder="https://example.com/recipe"
+                            value={field.state.value ?? ""}
+                            onBlur={field.handleBlur}
+                            onChange={(event) =>
+                              field.handleChange(event.target.value)
+                            }
+                            aria-invalid={invalid}
+                            aria-describedby={
+                              invalid ? "source-url-error" : undefined
+                            }
+                          />
+                        </div>
+                        {invalid ? (
+                          <p
+                            id="source-url-error"
+                            className="mt-2 text-sm text-destructive"
+                          >
+                            Enter a valid public recipe URL.
+                          </p>
+                        ) : null}
+                      </>
+                    );
+                  }}
+                </form.Field>
+              </div>
 
               <div>
                 <form.Field name="categories">
@@ -430,7 +430,6 @@ const RecipeForm = ({
                             id={field.name}
                             name={field.name}
                             placeholder="Servings"
-                            size="lg"
                             value={field.state.value ?? ""}
                             onChange={(e) => {
                               const newValue =
@@ -458,7 +457,6 @@ const RecipeForm = ({
                             id={field.name}
                             name={field.name}
                             placeholder="Prep time"
-                            size="lg"
                             value={field.state.value ?? ""}
                             onChange={(e) => {
                               const newValue =
@@ -486,7 +484,6 @@ const RecipeForm = ({
                             id={field.name}
                             name={field.name}
                             placeholder="Cook time"
-                            size="lg"
                             value={field.state.value ?? ""}
                             onChange={(e) => {
                               const newValue =
@@ -528,7 +525,6 @@ const RecipeForm = ({
                           id={field.name}
                           name={field.name}
                           placeholder="Calories (kcal)"
-                          size="lg"
                           value={field.state.value ?? ""}
                           onChange={(e) => {
                             const newValue =
@@ -556,7 +552,6 @@ const RecipeForm = ({
                           id={field.name}
                           name={field.name}
                           placeholder="Protein (g)"
-                          size="lg"
                           value={field.state.value ?? ""}
                           onChange={(e) => {
                             const newValue =
@@ -584,7 +579,6 @@ const RecipeForm = ({
                           id={field.name}
                           name={field.name}
                           placeholder="Carbs (g)"
-                          size="lg"
                           value={field.state.value ?? ""}
                           onChange={(e) => {
                             const newValue =
@@ -612,7 +606,6 @@ const RecipeForm = ({
                           id={field.name}
                           name={field.name}
                           placeholder="Fat (g)"
-                          size="lg"
                           value={field.state.value ?? ""}
                           onChange={(e) => {
                             const newValue =
@@ -694,7 +687,6 @@ const RecipeForm = ({
                                       type="text"
                                       id={sectionNameField.name}
                                       name={sectionNameField.name}
-                                      size="lg"
                                       value={sectionNameField.state.value}
                                       onBlur={sectionNameField.handleBlur}
                                       onChange={(e) =>
@@ -892,11 +884,7 @@ const RecipeForm = ({
       <form.Subscribe<boolean> selector={({ isDirty }) => isDirty}>
         {renderBeforeForm}
       </form.Subscribe>
-      <FieldSet
-        disabled={isLoading}
-        aria-label="Recipe details"
-        className="min-w-0"
-      >
+      <FieldSet disabled={isLoading} aria-label="Recipe details">
         {recipeForm}
       </FieldSet>
     </>

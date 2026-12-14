@@ -1,16 +1,13 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { type ComponentProps, withoutStyleOverrides } from "./component-props";
+import { inputSizes, type InputSizeProps } from "./input-size";
 import { cn } from "~/lib/utils";
 
 const inputVariants = cva(
-  "flex h-10 w-full rounded-md bg-background px-3 py-2 text-base md:text-sm file:border-0 file:bg-transparent file:text-base md:file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+  "flex w-full rounded-md bg-background px-4 text-base text-foreground md:text-sm file:border-0 file:bg-transparent file:text-base md:file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
-      size: {
-        default: "",
-        lg: "h-11 px-4 py-3 text-foreground",
-      },
       hasLeadingIcon: { true: "pl-10" },
       variant: {
         default:
@@ -27,17 +24,20 @@ const inputVariants = cva(
 export type InputProps = ComponentProps<
   Omit<React.ComponentPropsWithoutRef<"input">, "size">
 > &
-  Pick<VariantProps<typeof inputVariants>, "variant" | "size"> & {
+  Pick<VariantProps<typeof inputVariants>, "variant"> &
+  InputSizeProps & {
     leadingIcon?: React.ReactNode;
   };
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ variant, size, leadingIcon, ...props }, ref) => {
+  ({ variant, leadingIcon, size = "md", ...props }, ref) => {
     const input = (
       <input
         {...withoutStyleOverrides(props)}
         className={cn(
-          inputVariants({ variant, size, hasLeadingIcon: !!leadingIcon }),
+          inputSizes[size].padding,
+          inputVariants({ variant, hasLeadingIcon: !!leadingIcon }),
+          inputSizes[size].height,
         )}
         ref={ref}
       />
@@ -49,7 +49,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <div className="relative">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground"
+          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground [&_svg]:h-4 [&_svg]:w-4"
         >
           {leadingIcon}
         </span>

@@ -49,6 +49,7 @@ const IngredientForm = ({
               <div className="space-y-2">
                 <p className="font-bold">Pantry ingredient</p>
                 <Combobox
+                  size="sm"
                   aria-label="Pantry ingredient"
                   isMultiSelect={false}
                   allowsCustomValue
@@ -201,6 +202,7 @@ const IngredientForm = ({
                       <span className="text-muted-foreground">· optional</span>
                     </label>
                     <Input
+                      size="sm"
                       id={`${fieldId}-notes`}
                       value={subfield.state.value ?? ""}
                       onChange={(event) =>

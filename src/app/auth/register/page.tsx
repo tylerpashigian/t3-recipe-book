@@ -98,7 +98,6 @@ function Register() {
                       </label>
                       <div className="mt-2">
                         <Input
-                          size="lg"
                           id="username"
                           placeholder="username"
                           required
@@ -137,7 +136,6 @@ function Register() {
                       </label>
                       <div className="mt-2">
                         <Input
-                          size="lg"
                           id="password"
                           required
                           type="password"
@@ -178,7 +176,6 @@ function Register() {
                       </label>
                       <div className="mt-2">
                         <Input
-                          size="lg"
                           id="confirmPassword"
                           required
                           type="password"

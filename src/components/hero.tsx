@@ -50,17 +50,9 @@ const Hero = ({ onBuilderProjectionChange }: HeroProps) => {
             A calm, ad-free place for the dishes you make again and again—and an
             easy way to see what dinner could be tonight.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink size="lg" fullWidth wrap href="/recipes">
-              Browse recipes
-            </ButtonLink>
-            <ButtonLink
-              size="lg"
-              variant="primary-outline"
-              fullWidth
-              wrap
-              href="/recipe/build"
-            >
+          <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row">
+            <ButtonLink href="/recipes">Browse recipes</ButtonLink>
+            <ButtonLink variant="primary-outline" href="/recipe/build">
               Build from ingredients
             </ButtonLink>
           </div>
