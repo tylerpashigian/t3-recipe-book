@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import { expect, test } from "vitest";
 
 import { extractRecipeSource } from "./extract-recipe-source";
 
@@ -17,7 +16,7 @@ function page(ingredientList: string[], content: string) {
     <article>${content}</article>`;
 }
 
-void test("preserves visible headings with matching structured ingredient lines", () => {
+test("preserves visible headings with matching structured ingredient lines", () => {
   const result = extractRecipeSource(
     page(
       ["1 tsp salt", "2 tsp salt", "1 cup flour"],
@@ -26,17 +25,16 @@ void test("preserves visible headings with matching structured ingredient lines"
        <h3>Sauce</h3><ul><li>2 tsp salt</li><li>1 cup flour</li></ul>`,
     ),
   );
-  assert.deepEqual(
+  expect(
     result.ingredients.map(({ text, section }) => ({ text, section })),
-    [
-      { text: "1 tsp salt", section: "Dough" },
-      { text: "2 tsp salt", section: "Sauce" },
-      { text: "1 cup flour", section: "Sauce" },
-    ],
-  );
+  ).toStrictEqual([
+    { text: "1 tsp salt", section: "Dough" },
+    { text: "2 tsp salt", section: "Sauce" },
+    { text: "1 cup flour", section: "Sauce" },
+  ]);
 });
 
-void test("keeps ungrouped lines without using the recipe or Ingredients heading", () => {
+test("keeps ungrouped lines without using the recipe or Ingredients heading", () => {
   const result = extractRecipeSource(
     page(
       ["1 tsp salt", "2 cups flour"],
@@ -44,13 +42,13 @@ void test("keeps ungrouped lines without using the recipe or Ingredients heading
        <h3>Dough</h3><ul><li>2 cups flour</li></ul>`,
     ),
   );
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    [null, "Dough"],
-  );
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    null,
+    "Dough",
+  ]);
 });
 
-void test("avoids assigning headings outside an ingredient block or when blocks disagree", () => {
+test("avoids assigning headings outside an ingredient block or when blocks disagree", () => {
   const ingredients = ["1 tsp salt", "2 cups flour"];
   const incomplete = extractRecipeSource(
     page(ingredients, "<h3>Dough</h3><ul><li>1 tsp salt</li></ul>"),
@@ -63,14 +61,14 @@ void test("avoids assigning headings outside an ingredient block or when blocks 
     ),
   );
   for (const source of [incomplete, ambiguous]) {
-    assert.deepEqual(
-      source.ingredients.map(({ section }) => section),
-      [null, null],
-    );
+    expect(source.ingredients.map(({ section }) => section)).toStrictEqual([
+      null,
+      null,
+    ]);
   }
 });
 
-void test("keeps an unrelated heading out of a flat ingredient list", () => {
+test("keeps an unrelated heading out of a flat ingredient list", () => {
   const result = extractRecipeSource(
     page(
       ["1 egg"],
@@ -78,13 +76,12 @@ void test("keeps an unrelated heading out of a flat ingredient list", () => {
       <section><ul><li>1 egg</li></ul></section>`,
     ),
   );
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    [null],
-  );
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    null,
+  ]);
 });
 
-void test("preserves decimal separators and mixed-fraction boundaries when matching rows", () => {
+test("preserves decimal separators and mixed-fraction boundaries when matching rows", () => {
   const result = extractRecipeSource(
     page(
       ["1,5 g salt", "15 g salt", "1½ tsp sugar", "11/2 tsp sugar"],
@@ -93,13 +90,15 @@ void test("preserves decimal separators and mixed-fraction boundaries when match
        <h3>Sauce</h3><ul><li>1,5 g salt</li><li>1 1/2 tsp sugar</li></ul>`,
     ),
   );
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    ["Sauce", "Dough", "Sauce", "Dough"],
-  );
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    "Sauce",
+    "Dough",
+    "Sauce",
+    "Dough",
+  ]);
 });
 
-void test("retains recipe-card groups when they match structured metadata", () => {
+test("retains recipe-card groups when they match structured metadata", () => {
   const result = extractRecipeSource(
     page(
       ["1 tsp salt", "2 cups flour"],
@@ -109,13 +108,13 @@ void test("retains recipe-card groups when they match structured metadata", () =
         </div></div>`,
     ),
   );
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    ["Dough", "Dough"],
-  );
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    "Dough",
+    "Dough",
+  ]);
 });
 
-void test("reads paragraph labels inside an ingredient sidebar", () => {
+test("reads paragraph labels inside an ingredient sidebar", () => {
   const result = extractRecipeSource(
     page(
       ["1 cup milk", "2 cups flour", "1/2 cup milk", "3 cups flour"],
@@ -134,13 +133,15 @@ void test("reads paragraph labels inside an ingredient sidebar", () => {
     ),
   );
 
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    ["Starter", "Starter", "Dough", "Dough"],
-  );
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    "Starter",
+    "Starter",
+    "Dough",
+    "Dough",
+  ]);
 });
 
-void test("joins split quantities and keeps identical lines in distinct ingredient groups", () => {
+test("joins split quantities and keeps identical lines in distinct ingredient groups", () => {
   const result = extractRecipeSource(
     page(
       ["½ cup flour", "Salt and pepper", "1 cup flour", "Salt and pepper"],
@@ -159,13 +160,15 @@ void test("joins split quantities and keeps identical lines in distinct ingredie
     ),
   );
 
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    ["Sauce", "Sauce", "Coating", "Coating"],
-  );
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    "Sauce",
+    "Sauce",
+    "Coating",
+    "Coating",
+  ]);
 });
 
-void test("associates each structured ingredient list with its preceding paragraph label", () => {
+test("associates each structured ingredient list with its preceding paragraph label", () => {
   const result = extractRecipeSource(
     page(
       [
@@ -191,19 +194,16 @@ void test("associates each structured ingredient list with its preceding paragra
     ),
   );
 
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    [
-      "For the vegetables:",
-      "For the vegetables:",
-      "For the rice:",
-      "For the rice:",
-      null,
-    ],
-  );
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    "For the vegetables:",
+    "For the vegetables:",
+    "For the rice:",
+    "For the rice:",
+    null,
+  ]);
 });
 
-void test("groups ingredient checkboxes and skips the select-all row", () => {
+test("groups ingredient checkboxes and skips the select-all row", () => {
   const ingredients = [
     "4 cups oil",
     "1 cup flour",
@@ -226,17 +226,16 @@ void test("groups ingredient checkboxes and skips the select-all row", () => {
     </section>`,
     ),
   );
-  assert.deepEqual(
-    result.ingredients.map(({ text }) => text),
-    ingredients,
-  );
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    ["Frying", "Frying", "Batter", "Batter"],
-  );
+  expect(result.ingredients.map(({ text }) => text)).toStrictEqual(ingredients);
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    "Frying",
+    "Frying",
+    "Batter",
+    "Batter",
+  ]);
 });
 
-void test("matches recipe-card checkboxes and structured note punctuation", () => {
+test("matches recipe-card checkboxes and structured note punctuation", () => {
   const result = extractRecipeSource(
     page(
       [
@@ -259,17 +258,18 @@ void test("matches recipe-card checkboxes and structured note punctuation", () =
        </div>`,
     ),
   );
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    ["Chimichurri Sauce", "Chimichurri Sauce", "Steak", "Steak"],
-  );
-  assert.equal(
-    result.ingredients[0]?.text,
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    "Chimichurri Sauce",
+    "Chimichurri Sauce",
+    "Steak",
+    "Steak",
+  ]);
+  expect(result.ingredients[0]?.text).toBe(
     "1 cup parsley leaves (, tightly packed)",
   );
 });
 
-void test("keeps unambiguous section assignments when some ingredient wording differs", () => {
+test("keeps unambiguous section assignments when some ingredient wording differs", () => {
   const result = extractRecipeSource(
     page(
       ["1 tsp salt", "1 cup plain flour", "2 tsp salt", "Fresh pepper"],
@@ -279,8 +279,10 @@ void test("keeps unambiguous section assignments when some ingredient wording di
        <div><h2>Directions</h2><h3>Finish</h3><ul><li>Fresh pepper</li></ul></div>`,
     ),
   );
-  assert.deepEqual(
-    result.ingredients.map(({ section }) => section),
-    ["Batter", null, "Sauce", null],
-  );
+  expect(result.ingredients.map(({ section }) => section)).toStrictEqual([
+    "Batter",
+    null,
+    "Sauce",
+    null,
+  ]);
 });

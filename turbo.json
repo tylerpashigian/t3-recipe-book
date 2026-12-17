@@ -18,6 +18,19 @@
     "VERCEL_*"
   ],
   "tasks": {
+    "test:integration": {
+      "cache": false,
+      "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*", "XDG_RUNTIME_DIR"]
+    },
+    "test": {
+      "dependsOn": ["^test"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.config.mts",
+        "$TURBO_ROOT$/tests/**"
+      ],
+      "outputs": []
+    },
     "build": {
       "dependsOn": ["^typecheck"],
       "cache": false,

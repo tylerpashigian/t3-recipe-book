@@ -33,6 +33,7 @@
     ]
   },
   "include": [
+    "../../tests/setup.ts",
     "**/*.cjs",
     "**/*.mjs",
     "**/*.ts",
