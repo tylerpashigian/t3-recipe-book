@@ -1,0 +1,39 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "globalPassThroughEnv": [
+    "AUTH_*",
+    "DATABASE_URL",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "NEXTAUTH_*",
+    "NEXT_PUBLIC_*",
+    "NEXT_TELEMETRY_DISABLED",
+    "NODE_ENV",
+    "OPENAI_API_KEY",
+    "PORT",
+    "POSTGRES_SHADOW_URL",
+    "SKIP_ENV_VALIDATION",
+    "VERCEL",
+    "VERCEL_*"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^typecheck"],
+      "cache": false,
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^typecheck"],
+      "cache": false
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": []
+    }
+  }
+}
