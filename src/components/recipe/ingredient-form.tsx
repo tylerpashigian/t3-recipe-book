@@ -8,7 +8,7 @@ import { type IngredientSummary } from "~/models/ingredient";
 import { formatFraction } from "~/utils/conversions";
 import { formatIngredientAmount } from "./utils/ingredient-display";
 import { toFirstLetterUppercase } from "../../utils/string";
-import { Badge } from "../UI/badge";
+import { BadgeButton } from "../UI/badge";
 import { Button } from "../UI/button";
 import { Combobox } from "../UI/combobox";
 import { Input } from "../UI/input";
@@ -49,6 +49,7 @@ const IngredientForm = ({
               <div className="space-y-2">
                 <p className="font-bold">Pantry ingredient</p>
                 <Combobox
+                  size="sm"
                   aria-label="Pantry ingredient"
                   isMultiSelect={false}
                   allowsCustomValue
@@ -116,16 +117,15 @@ const IngredientForm = ({
                 {(subfield) => (
                   <div className="flex flex-col gap-2" id={subfield.name}>
                     <label>Amount</label>
-                    <div>
+                    <div className="flex flex-wrap gap-2 p-1">
                       {ingredientQuantities.map((quantity, i) => (
-                        <Badge
+                        <BadgeButton
                           key={i}
                           variant={
                             quantity === quantityIncrement
                               ? "default"
                               : "outline"
                           }
-                          className="m-1 hover:cursor-pointer"
                           onClick={() => {
                             subfield.handleChange((prev) => {
                               return !prev || prev === 0 ? quantity : prev;
@@ -133,21 +133,20 @@ const IngredientForm = ({
                             setQuantityIncrement(quantity);
                           }}
                         >
-                          <p>{formatFraction(quantity)}</p>
-                        </Badge>
+                          {formatFraction(quantity)}
+                        </BadgeButton>
                       ))}
-                      <Badge
+                      <BadgeButton
                         variant={"destructive"}
-                        className="m-1 hover:cursor-pointer"
                         onClick={() => subfield.handleChange(null)}
                       >
-                        <p>Clear</p>
-                      </Badge>
+                        Clear
+                      </BadgeButton>
                     </div>
                     <div className="flex w-full gap-2">
                       <Button
                         type="button"
-                        className="w-full"
+                        fullWidth
                         disabled={!quantityIncrement}
                         onClick={() =>
                           subfield.handleChange((prev) => {
@@ -162,7 +161,7 @@ const IngredientForm = ({
                       </Button>
                       <Button
                         type="button"
-                        className="w-full"
+                        fullWidth
                         disabled={!quantityIncrement}
                         onClick={() =>
                           subfield.handleChange(
@@ -203,6 +202,7 @@ const IngredientForm = ({
                       <span className="text-muted-foreground">· optional</span>
                     </label>
                     <Input
+                      size="sm"
                       id={`${fieldId}-notes`}
                       value={subfield.state.value ?? ""}
                       onChange={(event) =>

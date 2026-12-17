@@ -1,61 +1,40 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import Link from "next/link";
 
-import { cn } from "~/lib/utils";
+import { type ButtonStyleProps, buttonClasses } from "./button-styles";
+import { type ComponentProps, withoutStyleOverrides } from "./component-props";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        default:
-          "bg-forked-primary hover:bg-forked-primary/90 text-primary-foreground",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        "primary-outline":
-          "border border-forked-primary text-forked-primary hover:bg-accent",
-        outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        full: "h-10 px-4 py-2 w-full",
-        icon: "h-10 w-10",
-        badgeIcon: "h-4 w-4",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
-}
+export type ButtonProps = ComponentProps<
+  React.ComponentPropsWithoutRef<"button">
+> &
+  ButtonStyleProps;
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    );
-  },
+  ({ variant, size, fullWidth, wrap, ...props }, ref) => (
+    <button
+      {...withoutStyleOverrides(props)}
+      ref={ref}
+      className={buttonClasses({ variant, size, fullWidth, wrap })}
+    />
+  ),
 );
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+type ButtonLinkProps = ComponentProps<
+  Omit<React.ComponentPropsWithoutRef<typeof Link>, "legacyBehavior">
+> &
+  ButtonStyleProps & { legacyBehavior?: never };
+
+const ButtonLink = React.forwardRef<HTMLAnchorElement, ButtonLinkProps>(
+  ({ variant, size, fullWidth, wrap, ...props }, ref) => (
+    <Link
+      {...withoutStyleOverrides(props)}
+      legacyBehavior={false}
+      ref={ref}
+      className={buttonClasses({ variant, size, fullWidth, wrap })}
+    />
+  ),
+);
+ButtonLink.displayName = "ButtonLink";
+
+export { Button, ButtonLink };

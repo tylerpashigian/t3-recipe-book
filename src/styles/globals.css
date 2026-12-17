@@ -45,6 +45,8 @@
     --font-display: "DM Serif Display";
 
     --radius: 0.5rem;
+    --input-height: 2.5rem;
+    --input-height-sm: 2.25rem;
   }
 
   .dark {

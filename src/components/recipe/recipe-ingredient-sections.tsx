@@ -9,6 +9,13 @@ import { Button } from "~/components/UI/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/UI/card";
 import { Input } from "~/components/UI/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/UI/select";
+import {
   type IngredientFormModel,
   type IngredientSummary,
 } from "~/models/ingredient";
@@ -195,9 +202,10 @@ export default function RecipeIngredientSections({
           });
 
           return (
-            <Card className="border-border bg-forked-background">
-              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-xl text-foreground">
+            <Card variant="surface">
+              <CardHeader>
+              <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+                <CardTitle size="lg">
                   Ingredients
                 </CardTitle>
                 {!showGroups && firstSection ? (
@@ -211,8 +219,10 @@ export default function RecipeIngredientSections({
                     ingredient
                   </Button>
                 ) : null}
+              </div>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent>
+              <div className="space-y-4">
                 {sections.map((section, sectionIndex) => {
                   const rows = rowsBySection.get(section.id) ?? [];
                   return (
@@ -375,7 +385,7 @@ export default function RecipeIngredientSections({
                                       type="button"
                                       variant="outline"
                                       size="sm"
-                                      className="min-h-9 h-auto max-w-full whitespace-normal py-1.5"
+                                      wrap
                                       onClick={() =>
                                         void form.replaceFieldValue(
                                           "ingredients",
@@ -397,32 +407,38 @@ export default function RecipeIngredientSections({
                               )}
                             </div>
                             {sections.length > 1 ? (
-                              <label className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                                Move to section
-                                <select
-                                  aria-label={`Move ${name} to section`}
-                                  className="max-w-full rounded-md border-input bg-background py-1 pr-7 text-xs text-foreground focus:ring-ring"
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                                <span>Move to section</span>
+                                <Select
                                   value={section.id}
-                                  onChange={(event) => {
-                                    const sectionId = event.target.value;
+                                  onValueChange={(sectionId) => {
                                     form.setFieldValue(
                                       "ingredients",
                                       (lines) => [
                                         ...lines.filter(
-                                          (_, lineIndex) => lineIndex !== index,
+                                          (_, lineIndex) =>
+                                            lineIndex !== index,
                                         ),
                                         { ...ingredient, sectionId },
                                       ],
                                     );
                                   }}
                                 >
-                                  {sections.map(({ id, name }) => (
-                                    <option key={id} value={id}>
-                                      {name.trim() || "Unnamed section"}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
+                                  <SelectTrigger
+                                    size="sm"
+                                    aria-label={`Move ${name} to section`}
+                                  >
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {sections.map(({ id, name }) => (
+                                      <SelectItem key={id} value={id}>
+                                        {name.trim() || "Unnamed section"}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
                             ) : null}
                           </div>
                         );
@@ -460,6 +476,7 @@ export default function RecipeIngredientSections({
                   <Plus aria-hidden="true" className="mr-1 h-4 w-4" /> Add
                   ingredient section
                 </Button>
+              </div>
               </CardContent>
             </Card>
           );

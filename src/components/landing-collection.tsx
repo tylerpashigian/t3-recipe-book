@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { Button } from "~/components/UI/button";
+import { ButtonLink } from "~/components/UI/button";
 
 import { LANDING_BUILDER_LAYOUT } from "./landing-layout";
 
@@ -83,9 +83,11 @@ const LandingCollection = ({ builderProjection }: LandingCollectionProps) => {
               Start with one you already love. Add the rest as you go.
             </p>
           </div>
-          <Button asChild size="lg" className="w-full shrink-0 sm:w-auto">
-            <Link href="/recipe/create">Start your collection</Link>
-          </Button>
+          <div className="shrink-0">
+            <ButtonLink size="lg" fullWidth href="/recipe/create">
+              Start your collection
+            </ButtonLink>
+          </div>
         </div>
 
         <footer className="flex flex-col gap-4 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">

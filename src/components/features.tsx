@@ -1,7 +1,7 @@
 import React from "react";
 
 import { BookOpen, Search, ShieldCheck } from "lucide-react";
-import { Section } from "~/components/UI/section";
+import { Section } from "~/components/landing/section";
 
 interface Feature {
   icon: React.ComponentType<{ className?: string }>;
