@@ -1,4 +1,5 @@
-import { Button, ButtonLink } from "@forked/ui/button";
+import { Button } from "@forked/ui/button";
+import { ButtonLink } from "~/components/button-link";
 import type { RecipeSummary } from "~/models/recipe";
 import { RecipeCard, Skeleton } from "./recipe-card";
 

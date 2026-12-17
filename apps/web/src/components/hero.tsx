@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { ButtonLink } from "@forked/ui/button";
+import { ButtonLink } from "~/components/button-link";
 import LandingBuilderPreview from "./landing-builder-preview";
 import { LANDING_BUILDER_LAYOUT } from "./landing-layout";
 

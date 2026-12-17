@@ -255,9 +255,6 @@ importers:
       lucide-react:
         specifier: ^0.378.0
         version: 0.378.0(react@19.0.0)
-      next:
-        specifier: ^15.2.9
-        version: 15.2.9(@babel/core@7.27.4)(react-dom@19.0.0)(react@19.0.0)
       react:
         specifier: ^19.0.0
         version: 19.0.0

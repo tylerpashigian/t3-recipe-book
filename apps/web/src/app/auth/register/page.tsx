@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import WithNavBar from "~/components/navigation/with-navbar";
-import { Button, ButtonLink } from "@forked/ui/button";
+import { Button } from "@forked/ui/button";
+import { ButtonLink } from "~/components/button-link";
 import { Input } from "@forked/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import { useForm } from "@tanstack/react-form";

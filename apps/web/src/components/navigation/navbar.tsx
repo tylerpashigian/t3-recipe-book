@@ -10,7 +10,8 @@ import { type Session } from "next-auth";
 
 import { FaUser } from "react-icons/fa6";
 import NavbarStatic from "./navbar-static";
-import { Button, ButtonLink } from "@forked/ui/button";
+import { Button } from "@forked/ui/button";
+import { ButtonLink } from "~/components/button-link";
 import {
   Sheet,
   SheetContent,

@@ -12,7 +12,8 @@ import { Input } from "@forked/ui/input";
 import { Combobox, type OptionType } from "@forked/ui/combobox";
 import { categoryToOption } from "~/models/mappings/recipe";
 import RecipeTable from "~/components/recipe/recipe-table";
-import { Button, ButtonLink } from "@forked/ui/button";
+import { Button } from "@forked/ui/button";
+import { ButtonLink } from "~/components/button-link";
 
 const Recipes = () => {
   const [query, setQuery] = useState("");

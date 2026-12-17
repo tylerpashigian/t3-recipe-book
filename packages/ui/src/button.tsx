@@ -1,5 +1,4 @@
 import * as React from "react";
-import Link from "next/link";
 
 import { type ButtonStyleProps, buttonClasses } from "./button-styles";
 import { type ComponentProps, withoutStyleOverrides } from "./component-props";
@@ -20,21 +19,27 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
-type ButtonLinkProps = ComponentProps<
-  Omit<React.ComponentPropsWithoutRef<typeof Link>, "legacyBehavior">
-> &
-  ButtonStyleProps & { legacyBehavior?: never };
+type LinkProps = React.ComponentPropsWithoutRef<"a"> & { href: string };
+type ButtonLinkProps = ComponentProps<LinkProps> & ButtonStyleProps;
 
-const ButtonLink = React.forwardRef<HTMLAnchorElement, ButtonLinkProps>(
-  ({ variant, size, fullWidth, wrap, ...props }, ref) => (
-    <Link
-      {...withoutStyleOverrides(props)}
-      legacyBehavior={false}
-      ref={ref}
-      className={buttonClasses({ variant, size, fullWidth, wrap })}
-    />
-  ),
-);
-ButtonLink.displayName = "ButtonLink";
+export function createButtonLink(
+  renderLink: (
+    props: LinkProps,
+    ref: React.ForwardedRef<HTMLAnchorElement>,
+  ) => React.ReactElement,
+) {
+  const ButtonLink = React.forwardRef<HTMLAnchorElement, ButtonLinkProps>(
+    ({ variant, size, fullWidth, wrap, ...props }, ref) =>
+      renderLink(
+        {
+          ...withoutStyleOverrides(props),
+          className: buttonClasses({ variant, size, fullWidth, wrap }),
+        },
+        ref,
+      ),
+  );
+  ButtonLink.displayName = "ButtonLink";
+  return ButtonLink;
+}
 
-export { Button, ButtonLink };
+export { Button };

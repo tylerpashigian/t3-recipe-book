@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { ButtonLink } from "@forked/ui/button";
+import { ButtonLink } from "~/components/button-link";
 
 import { LANDING_BUILDER_LAYOUT } from "./landing-layout";
 

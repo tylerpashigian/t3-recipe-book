@@ -5,7 +5,8 @@ import { Calculator, Clock, Users } from "lucide-react";
 
 import LikeButton from "~/components/recipe/like-button";
 import Separator from "@forked/ui/separator";
-import { Button, ButtonLink } from "@forked/ui/button";
+import { Button } from "@forked/ui/button";
+import { ButtonLink } from "~/components/button-link";
 import { Badge } from "@forked/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import { formatIngredientAmount } from "~/components/recipe/utils/ingredient-display";

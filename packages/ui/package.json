@@ -101,7 +101,6 @@
     "@radix-ui/react-select": "^2.2.6"
   },
   "peerDependencies": {
-    "next": "^15.2.9",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
