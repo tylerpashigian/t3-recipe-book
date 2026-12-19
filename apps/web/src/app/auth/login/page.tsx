@@ -11,6 +11,7 @@ import { useForm } from "@tanstack/react-form";
 import Separator from "@forked/ui/separator";
 import WithNavBar from "~/components/navigation/with-navbar";
 import { Button } from "@forked/ui/button";
+import { ButtonLink } from "~/components/button-link";
 import { Input } from "@forked/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import { AuthFormModel } from "~/models/user";
@@ -197,7 +198,7 @@ const Login = () => {
                   {([canSubmit, isSubmitting, isTouched]) => {
                     const isDisabled = !canSubmit || isSubmitting || !isTouched;
                     return (
-                      <div className="mt-2">
+                      <div className="mt-2 flex flex-col gap-4">
                         <Button
                           type="submit"
                           size={"full"}
@@ -205,6 +206,9 @@ const Login = () => {
                         >
                           Sign In
                         </Button>
+                        <ButtonLink variant={"ghost"} href="/auth/register">
+                          Don&apos;t have an account? Create one
+                        </ButtonLink>
                       </div>
                     );
                   }}

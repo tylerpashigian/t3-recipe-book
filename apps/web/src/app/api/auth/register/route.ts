@@ -12,48 +12,28 @@ const CreateUserRequest = z.object({
 
 export async function POST(req: Request) {
   try {
-    const errors = [];
-    const body = await parseRequestBody(req, CreateUserRequest);
-    const parsedRequest = CreateUserRequest.parse(body);
-    const { password } = parsedRequest;
-
-    if (password.length < 6) {
-      errors.push("password length should be more than 6 characters");
-      return new Response(JSON.stringify({ errors }), {
-        status: 400,
-      });
-    }
-
-    try {
-      const user = await prisma.user.create({
-        data: {
-          ...parsedRequest,
-          ...(parsedRequest.password && {
-            password: hashPassword(parsedRequest.password).toString(),
-          }),
-        },
-      });
-
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { password, ...publicUser } = user;
-      return new Response(JSON.stringify({ publicUser }), {
-        status: 201,
-      });
-    } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        if (e.code === "P2002") {
-          // used for debugging, probably not needed but brought over from pages router
-          console.log("Code P2002");
-        }
-        return new Response(JSON.stringify({ message: e.message }), {
-          status: 400,
-        });
-      }
-    }
-  } catch (e) {
-    console.log("Error", e);
-    return new Response(JSON.stringify({ message: "server error" }), {
-      status: 500,
+    const { username, password } = await parseRequestBody(
+      req,
+      CreateUserRequest,
+    );
+    const publicUser = await prisma.user.create({
+      data: { username, password: hashPassword(password) },
+      select: { id: true, username: true },
     });
+
+    return Response.json({ publicUser }, { status: 201 });
+  } catch (error) {
+    if (error instanceof z.ZodError || error instanceof SyntaxError) {
+      return Response.json({ message: "Invalid registration" }, { status: 400 });
+    }
+
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return Response.json({ message: "Username unavailable" }, { status: 400 });
+    }
+
+    return Response.json({ message: "Unable to register" }, { status: 500 });
   }
 }
