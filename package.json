@@ -17,6 +17,7 @@
     "start": "pnpm --filter web run start",
     "scan": "pnpm --filter web run scan",
     "local": "pnpm --filter web run local",
+    "auth:migration-status": "pnpm --filter web run auth:migration-status",
     "local:db": "pnpm --filter web run local:db",
     "local:seed": "pnpm --filter web run local:seed",
     "local:studio": "pnpm --filter web run local:studio",

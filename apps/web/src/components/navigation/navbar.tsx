@@ -5,8 +5,7 @@
  * @see https://v0.dev/t/plBYy1Gcqzx
  */
 import React, { useState } from "react";
-import { signIn, signOut, useSession } from "next-auth/react";
-import { type Session } from "next-auth";
+import { authClient, useSession, type Session } from "~/lib/auth-client";
 
 import { FaUser } from "react-icons/fa6";
 import NavbarStatic from "./navbar-static";
@@ -29,8 +28,7 @@ type Props = {
 };
 
 export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
-  const displayName: string | undefined =
-    session?.user.name ?? session?.user?.username;
+  const displayName: string | undefined = session?.user.name ?? undefined;
 
   return (
     <div className="flex min-w-[20vw] flex-col items-start space-y-3">
@@ -48,10 +46,10 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
                 </AvatarFallback>
               </Avatar>
               {displayName ? (
-                <h3 className="font-semibold text-foreground">{displayName}</h3>
+                <h3 className="text-foreground font-semibold">{displayName}</h3>
               ) : null}
               {session.user.email ? (
-                <p className="text-sm text-forked-secondary-foreground">
+                <p className="text-forked-secondary-foreground text-sm">
                   {session.user.email}
                 </p>
               ) : null}
@@ -65,7 +63,13 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
             </ButtonLink>
             <Button
               size={"full"}
-              onClick={() => void signOut({ redirectTo: "/" })}
+              onClick={() =>
+                void authClient.signOut({
+                  fetchOptions: {
+                    onSuccess: () => window.location.assign("/"),
+                  },
+                })
+              }
               variant={"ghost"}
             >
               <>{"Sign out"}</>
@@ -74,18 +78,26 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
         ) : (
           <>
             <div className="text-center">
-              <h3 className="mb-2 text-lg font-semibold text-foreground">
+              <h3 className="text-foreground mb-2 text-lg font-semibold">
                 Join the Forked Community
               </h3>
               <p
-                className="text-sm text-forked-secondary-foreground md:max-w-xs"
+                className="text-forked-secondary-foreground text-sm md:max-w-xs"
                 id="problem-text"
               >
                 Create an account to save your favorite recipes, share your
                 culinary creations, and connect with fellow food lovers.
               </p>
             </div>
-            <Button size={"full"} onClick={() => void signIn()}>
+            <Button
+              size={"full"}
+              onClick={() =>
+                window.location.assign(
+                  "/auth/login?callbackUrl=" +
+                    encodeURIComponent(window.location.href),
+                )
+              }
+            >
               <>{"Sign in"}</>
             </Button>
             <ButtonLink
@@ -125,7 +137,7 @@ const Navbar = () => {
             "flex w-full justify-between border-b p-2 transition-all duration-300 ease-in-out",
             scrolled
               ? "frosted-bar mx-auto"
-              : "w-full rounded-none border-b bg-background",
+              : "bg-background w-full rounded-none border-b",
           )}
         >
           <NavbarStatic />

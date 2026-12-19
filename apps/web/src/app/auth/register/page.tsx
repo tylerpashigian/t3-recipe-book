@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import { authClient } from "~/lib/auth-client";
 
 import toast from "react-hot-toast";
 import Link from "next/link";
@@ -24,33 +24,23 @@ function Register() {
       confirmPassword: "",
     },
     onSubmit: ({ value }) => {
-      handleSubmit(value);
+      return handleSubmit(value);
     },
   });
 
-  const handleSubmit = (value: AuthFormModel) => {
-    const userData = {
-      username: value.username,
-      password: value.password,
-    };
-
-    // Make call to backend to create user
-    fetch("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify(userData),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((res) => {
-        if (res.ok) {
-          toast.success("Account created successfully");
-          void router.push("/auth/login");
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+  const handleSubmit = async ({ username: email, password }: AuthFormModel) => {
+    const { error } = await authClient.signUp.email({
+      email,
+      name: email.split("@")[0]!,
+      password,
+      callbackURL: "/auth/login",
+    });
+    if (error)
+      return void toast.error(
+        "Unable to register. Check your details and try again.",
+      );
+    toast.success("Check your email for a verification link.");
+    router.push("/auth/login");
   };
 
   return (
@@ -65,7 +55,7 @@ function Register() {
               <img src="/forked-logo.png" alt="Logo" className="h-8 w-8" />
               <span>Forked</span>
             </Link>
-            <p className="mt-2 text-forked-secondary-foreground">
+            <p className="text-forked-secondary-foreground mt-2">
               Create your account to start cooking
             </p>
           </div>
@@ -86,7 +76,9 @@ function Register() {
                   name="username"
                   validators={{
                     onChange: ({ value }) =>
-                      value === "" ? "Please enter a username" : undefined,
+                      value === ""
+                        ? "Please enter an email address"
+                        : undefined,
                   }}
                 >
                   {(field) => (
@@ -95,14 +87,14 @@ function Register() {
                         className="mb-1 block text-sm font-bold text-gray-700"
                         htmlFor="username"
                       >
-                        Username
+                        Email
                       </label>
                       <div className="mt-2">
                         <Input
                           id="username"
-                          placeholder="username"
+                          placeholder="Email"
                           required
-                          type="username"
+                          type="email"
                           value={field.state.value}
                           onChange={(e) => field.handleChange(e.target.value)}
                         />
@@ -121,8 +113,8 @@ function Register() {
                   validators={{
                     onChange: ({ value }) => {
                       if (!value) return "Password is required";
-                      if (value.length < 6)
-                        return "Password must be at least 6 characters";
+                      if (value.length < 8)
+                        return "Password must be at least 8 characters";
                       return undefined;
                     },
                   }}

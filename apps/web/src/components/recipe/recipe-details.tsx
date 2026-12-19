@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useSession } from "next-auth/react";
+import { useSession } from "~/lib/auth-client";
 
 import { Calculator, Clock, Users } from "lucide-react";
 
