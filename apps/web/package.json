@@ -8,6 +8,7 @@
     "build": "next build",
     "dev": "dotenv -e .env.dev -- next dev",
     "local": "dotenv -e .env.local -- next dev",
+    "auth:migration-status": "dotenv -e .env.local -- node prisma/auth-migration-status.mjs",
     "local:db": "dotenv -e .env.local -- node prisma/start-local-db.mjs",
     "local:seed": "dotenv -e .env.local -- node prisma/start-local-db.mjs --seed-only",
     "local:studio": "dotenv -e .env.local -- pnpm exec prisma studio",
@@ -18,7 +19,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@auth/prisma-adapter": "2.11.3",
     "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/dm-serif-display": "^5.3.0",
     "@prisma/client": "^6.19.2",
@@ -42,7 +42,6 @@
     "ipaddr.js": "^2.2.0",
     "lucide-react": "^0.378.0",
     "next": "^15.2.9",
-    "next-auth": "5.0.0-beta.32",
     "openai": "^6",
     "pluralize": "^8.0.0",
     "react": "19.0.0",
