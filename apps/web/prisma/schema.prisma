@@ -11,39 +11,80 @@ datasource db {
   shadowDatabaseUrl = env("POSTGRES_SHADOW_URL")
 }
 
-// Necessary for Next auth
+// Keep existing provider identities in place during the cutover.
 model Account {
   id                       String  @id @default(cuid())
   userId                   String
-  type                     String
-  provider                 String
-  providerAccountId        String
-  refresh_token            String? // @db.Text
-  access_token             String? // @db.Text
+  type                     String  @default("oauth")
+  providerId               String  @map("provider")
+  accountId                String  @map("providerAccountId")
+  refreshToken             String? @map("refresh_token")
+  accessToken              String? @map("access_token")
   expires_at               Int?
   token_type               String?
   scope                    String?
-  id_token                 String? // @db.Text
+  idToken                  String? @map("id_token")
   session_state            String?
   refresh_token_expires_in Int? // Adding to support new NextAuth.js version
   user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([provider, providerAccountId])
+  password              String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now()) @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model AuthUpgrade {
+  tokenHash    String    @id
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  passwordHash String
+  expiresAt    DateTime
+  email        String?
+  codeHash     String?
+  sentAt       DateTime?
+  attempts     Int       @default(0)
 }
 
 model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  ipAddress String?
+  userAgent String?
+  id        String   @id @default(cuid())
+  token     String   @unique @map("sessionToken")
+  userId    String
+  expiresAt DateTime @map("expires")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model User {
   id                   String                @id @default(cuid())
   name                 String?
   email                String?               @unique
-  emailVerified        DateTime?
+  legacyVerifiedAt     DateTime?             @map("emailVerified")
+  isEmailVerified      Boolean               @default(false)
+  legacyAuthMigratedAt DateTime?
+  upgrade              AuthUpgrade?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @default(now()) @updatedAt
   image                String?
   accounts             Account[]
   sessions             Session[]
@@ -151,8 +192,8 @@ model IngredientInRecipe {
   unit         String?
   notes        String?
 
-  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
-  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient              @relation(fields: [ingredientId], references: [id])
+  recipe     Recipe                  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   section    RecipeIngredientSection @relation(fields: [sectionId, recipeId], references: [id, recipeId], onDelete: Cascade)
 
   @@unique([sectionId, ingredientId])
@@ -161,12 +202,12 @@ model IngredientInRecipe {
 }
 
 model RecipeIngredientSection {
-  id        String @id @default(cuid())
-  recipeId  String
-  name      String @default("")
-  order     Int
+  id       String @id @default(cuid())
+  recipeId String
+  name     String @default("")
+  order    Int
 
-  recipe      Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipe      Recipe               @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   ingredients IngredientInRecipe[]
 
   @@unique([id, recipeId])
@@ -189,10 +230,10 @@ model RecipeInstructionSection {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  name  String                  @default("")
-  order Int
-  recipe Recipe                 @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  steps RecipeInstructionStep[]
+  name   String                  @default("")
+  order  Int
+  recipe Recipe                  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  steps  RecipeInstructionStep[]
 
   @@index([recipeId])
   @@index([recipeId, order])
