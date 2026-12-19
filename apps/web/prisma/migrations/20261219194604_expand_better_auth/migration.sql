@@ -58,3 +58,11 @@ CREATE INDEX "Session_userId_idx" ON "Session"("userId");
 
 -- AddForeignKey
 ALTER TABLE "AuthUpgrade" ADD CONSTRAINT "AuthUpgrade_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Preserve explicit verification evidence only. Google supplies a fresh
+-- verified-email claim on login for OAuth users without a legacy timestamp.
+UPDATE "User" SET "isEmailVerified" = true
+WHERE "emailVerified" IS NOT NULL AND "email" IS NOT NULL AND "password" IS NULL;
+
+UPDATE "Account" SET "accessTokenExpiresAt" = to_timestamp("expires_at") AT TIME ZONE 'UTC'
+WHERE "expires_at" IS NOT NULL;
