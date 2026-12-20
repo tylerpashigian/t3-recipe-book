@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { Button } from "@forked/ui/button";
 import { Input } from "@forked/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
@@ -20,19 +21,29 @@ async function request(action: string, data?: Record<string, string>) {
   if (response.status === 401) return null;
   if (!response.ok)
     throw new Error(
-      response.status === 429
+      response.status >= 500
+        ? "We couldn’t complete that request. Please try again."
+        : response.status === 429
         ? "Please wait a minute before trying again."
         : response.status === 409
         ? "This email is unavailable. Try another address or contact support."
+        : action === "confirm"
+        ? "That code is incorrect. Enter the latest eight-digit code."
         : "Check your details and try again.",
     );
-  return (await response.json()) as { email?: string };
+  return (await response.json()) as { email?: string; sentAt?: string };
 }
 
 export default function Upgrade() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(true);
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
   const [message, setMessage] = useState("");
   const [expired, setExpired] = useState(false);
   const [code, setCode] = useState("");
@@ -42,6 +53,14 @@ export default function Upgrade() {
         if (!result) setExpired(true);
         if (result?.email) {
           setEmail(result.email);
+          if (result.sentAt)
+            setSeconds(
+              Math.max(
+                0,
+                60 -
+                  Math.floor((Date.now() - Date.parse(result.sentAt)) / 1000),
+              ),
+            );
           setSent(true);
         }
       })
@@ -60,13 +79,16 @@ export default function Upgrade() {
       );
       if (action === "cancel") return window.location.assign("/auth/login");
       if (!result) return setExpired(true);
-      if (action === "confirm")
+      if (action === "confirm") {
+        sessionStorage.setItem("forked-upgraded", "yes");
         return window.location.assign(
           getLoginRedirectUrl(window.location.href),
         );
+      }
+      setSeconds(60);
       setSent(true);
       setCode("");
-      setMessage("A fresh code is ready. Use the latest one.");
+      toast.success("Verification code sent. Check your inbox.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Please try again.");
     } finally {
@@ -74,7 +96,7 @@ export default function Upgrade() {
     }
   }
   return (
-    <main className="mx-auto max-w-md px-6 py-16">
+    <main className="min-h-dvh mx-auto flex max-w-md flex-col justify-center px-6 py-10">
       <Card variant="raised">
         <CardHeader>
           <CardTitle>Let’s secure your account</CardTitle>
@@ -114,12 +136,17 @@ export default function Upgrade() {
                   </label>
                   <Input
                     id="code"
+                    aria-invalid={!!message}
+                    aria-describedby={message ? "upgrade-error" : undefined}
                     required
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     pattern="[0-9]{8}"
                     value={code}
-                    onChange={(e) => setCode(e.target.value)}
+                    onChange={(e) => {
+                      setMessage("");
+                      setCode(e.target.value);
+                    }}
                   />
                 </>
               ) : (
@@ -129,38 +156,54 @@ export default function Upgrade() {
                   </label>
                   <Input
                     id="email"
+                    aria-invalid={!!message}
+                    aria-describedby={message ? "upgrade-error" : undefined}
                     required
                     type="email"
                     autoComplete="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setMessage("");
+                      setEmail(e.target.value);
+                    }}
                   />
                 </>
               )}
-              {process.env.NODE_ENV === "development" && (
-                <p className="text-sm">
-                  Local testing only. Find your code in the server terminal.
+              {message && (
+                <p
+                  id="upgrade-error"
+                  role="alert"
+                  className="text-sm font-semibold text-red-700 dark:text-red-400"
+                >
+                  {message}
                 </p>
               )}
-              {message && <p role="status">{message}</p>}
               <Button disabled={busy} type="submit">
-                {sent ? "Verify and continue" : "Send verification code"}
+                {busy
+                  ? "Please wait…"
+                  : sent
+                  ? "Verify and continue"
+                  : "Send verification code"}
               </Button>
               {sent && (
                 <>
                   <Button
                     variant="ghost"
                     type="button"
-                    disabled={busy}
+                    disabled={busy || seconds > 0}
                     onClick={() => void submit("send")}
                   >
-                    Resend code
+                    {seconds ? `Resend in ${seconds}s` : "Resend code"}
                   </Button>
                   <Button
                     variant="ghost"
                     type="button"
                     disabled={busy}
-                    onClick={() => setSent(false)}
+                    onClick={() => {
+                      setSent(false);
+                      setMessage("");
+                      setCode("");
+                    }}
                   >
                     Change email
                   </Button>
