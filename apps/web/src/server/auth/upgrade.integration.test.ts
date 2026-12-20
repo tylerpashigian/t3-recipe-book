@@ -1,9 +1,30 @@
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { createCaller } from "~/server/api/root";
 import { prisma } from "~/server/db";
 import { hashPassword } from "~/utils/conversions";
 import { betterAuthServer } from "./server";
 
+const { send } = vi.hoisted(() => ({
+  send: vi
+    .fn<
+      (email: {
+        text: string;
+        html: string;
+        to: string;
+      }) => Promise<{ data: { id: string } | null; error: unknown }>
+    >()
+    .mockResolvedValue({ data: { id: "test" }, error: null }),
+}));
+vi.mock("resend", () => ({
+  Resend: class {
+    emails = { send };
+  },
+}));
+// Each flow gets its own IP to isolate Better Auth rate-limit buckets.
+let client = 0;
+beforeEach(() => {
+  client++;
+});
 const origin = "http://localhost:3000";
 const username = "legacy@example.com";
 const password = "abc123";
@@ -16,7 +37,7 @@ function call(path: string, body?: Record<string, string>, cookie = "") {
         origin,
         cookie,
         "content-type": "application/json",
-        "x-forwarded-for": "127.0.0.1",
+        "x-forwarded-for": `192.0.2.${client}`,
       },
       body: JSON.stringify(body),
     }),
@@ -59,12 +80,20 @@ test("upgrades a six-character legacy password without exposing a session before
   expect(
     (await call("upgrade/send", { email: "Taken@example.com" }, cookie)).status,
   ).toBe(409);
-  const log = vi.spyOn(console, "info");
+  send.mockResolvedValueOnce({ data: null, error: { message: "rejected" } });
+  expect((await call("upgrade/send", { email }, cookie)).status).toBe(503);
   expect((await call("upgrade/send", { email }, cookie)).status).toBe(200);
-  const code = String(
-    log.mock.calls.find((args) => args[0] === "Local upgrade code")?.[2],
-  );
-  log.mockRestore();
+  const delivered = send.mock.calls.at(-1)?.[0];
+  expect(delivered?.to).toBe(email);
+  const code = delivered?.text.match(/\b[0-9]{8}\b/)?.[0] ?? "";
+  expect(delivered?.html).toContain(code);
+  await prisma.authUpgrade.update({
+    where: { userId: id },
+    data: { sentAt: new Date(Date.now() - 61000) },
+  });
+  send.mockResolvedValueOnce({ data: null, error: { message: "rejected" } });
+  expect((await call("upgrade/send", { email }, cookie)).status).toBe(503);
+  // The previous code should still work when delivery of a replacement fails.
   expect(
     (await call("upgrade/confirm", { code: "00000000" }, cookie)).status,
   ).toBe(400);
@@ -109,7 +138,11 @@ test("rejects expired and cancelled challenges and ignores NextAuth cookies", as
   const user = await prisma.user.create({
     data: { username, password: hashPassword(password) },
   });
-  const legacy = await call("get-session", undefined, "authjs.session-token=obsolete");
+  const legacy = await call(
+    "get-session",
+    undefined,
+    "authjs.session-token=obsolete",
+  );
   expect(await legacy.json()).toBeNull();
   const start = await call("upgrade/start", { username, password });
   const cookie = cookieFor(start, "forked-upgrade");
@@ -125,4 +158,60 @@ test("rejects expired and cancelled challenges and ignores NextAuth cookies", as
   expect((await call("upgrade/status", undefined, fresh)).status).toBe(401);
   expect(await prisma.authUpgrade.count()).toBe(0);
   expect(await prisma.session.count()).toBe(0);
+});
+
+test("delivers one-time recovery links only for verified credentials and revokes sessions", async () => {
+  const redirectTo = "/auth/reset-password";
+  send.mockClear();
+  await prisma.user.create({
+    data: {
+      email: "old@example.com",
+      username,
+      password: hashPassword(password),
+    },
+  });
+  await prisma.user.create({
+    data: {
+      email: "google@example.com",
+      isEmailVerified: true,
+      accounts: { create: { providerId: "google", accountId: "test-google" } },
+    },
+  });
+  for (const address of [
+    "unknown@example.com",
+    "old@example.com",
+    "google@example.com",
+  ]) {
+    expect(
+      (await call("request-password-reset", { email: address, redirectTo })).ok,
+    ).toBe(true);
+  }
+  expect(send).not.toHaveBeenCalled();
+  const data = { email, password: "old-password", name: "Sam" };
+  await call("sign-up/email", data);
+  const link = send.mock.calls
+    .at(-1)?.[0]
+    .text.match(/https?:[^\s<>\]]+verify-email[^\s<>\]]+/)?.[0];
+  expect(link).toBeTruthy();
+  await betterAuthServer.handler(new Request(link!));
+  const signedIn = await call("sign-in/email", data);
+  expect(signedIn.status).toBe(200);
+  expect(await prisma.session.count()).toBe(1);
+  client++; // A separate browser requests the reset after the three throttled cases.
+  expect((await call("request-password-reset", { email, redirectTo })).ok).toBe(
+    true,
+  );
+  const token =
+    send.mock.calls
+      .at(-1)?.[0]
+      .text.match(/reset-password\/([a-zA-Z0-9_-]+)/)?.[1] ?? "";
+  expect(token).toBeTruthy();
+  const reset = { token, newPassword: "fresh-password" };
+  expect((await call("reset-password", reset)).ok).toBe(true);
+  expect(await prisma.session.count()).toBe(0);
+  expect((await call("reset-password", reset)).ok).toBe(false);
+  expect(
+    (await call("sign-in/email", { email, password: reset.newPassword }))
+      .status,
+  ).toBe(200);
 });

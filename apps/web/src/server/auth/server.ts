@@ -1,4 +1,6 @@
 import "server-only";
+import { after } from "next/server";
+import { sendAuthEmail } from "~/server/email/send";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { env } from "~/env.mjs";
@@ -18,17 +20,35 @@ export const betterAuthServer = betterAuth({
     enabled: true,
     requireEmailVerification: true,
     autoSignIn: false,
-    disableSignUp: process.env.NODE_ENV === "production",
+    revokeSessionsOnPasswordReset: true,
+    resetPasswordTokenExpiresIn: 3600,
+    sendResetPassword: async ({ user, url }) => {
+      // Don't reveal account eligibility or provider latency in the response.
+      const deliver = async () => {
+        const eligible = await prisma.user.findFirst({
+          where: {
+            id: user.id,
+            email: user.email,
+            password: null,
+            isEmailVerified: true,
+            accounts: {
+              some: { providerId: "credential", password: { not: null } },
+            },
+          },
+          select: { id: true },
+        });
+        if (eligible) await sendAuthEmail(user.email, { kind: "reset", url });
+      };
+      if (process.env.NODE_ENV === "test") await deliver();
+      else after(deliver);
+    },
   },
   emailVerification: {
     sendOnSignUp: true,
     sendOnSignIn: true,
-    sendVerificationEmail: ({ url }) => {
-      if (process.env.NODE_ENV === "production")
-        throw new Error("Email delivery not configured");
-      console.info("Local verification link", url);
-      return Promise.resolve();
-    },
+    expiresIn: 3600,
+    sendVerificationEmail: ({ user, url }) =>
+      sendAuthEmail(user.email, { kind: "verify", url }),
   },
   socialProviders: {
     google: {
@@ -51,7 +71,11 @@ export const betterAuthServer = betterAuth({
   },
   rateLimit: {
     enabled: true,
-    customRules: { "/upgrade/*": { window: 60, max: 10 } },
+    customRules: {
+      "/upgrade/*": { window: 60, max: 10 },
+      "/request-password-reset": { window: 60, max: 3 },
+      "/send-verification-email": { window: 60, max: 3 },
+    },
   },
   plugins: [legacyUpgrade],
 });

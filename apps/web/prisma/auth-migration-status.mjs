@@ -1,9 +1,30 @@
 import { z } from "zod";
 import { PrismaClient } from "@prisma/client";
 
-const db = new PrismaClient();
+import { parseArgs } from "node:util";
+import { readFileSync } from "node:fs";
+import { parse } from "dotenv";
+import { requireLocalDatabase } from "./local-database.cjs";
+
+const { values } = parseArgs({
+  options: {
+    env: { type: "string", default: "local" },
+    preflight: { type: "boolean" },
+  },
+});
+const target = z.enum(["local", "development", "production"]).parse(values.env);
+const file = {
+  local: ".env.local",
+  development: ".env.dev",
+  production: ".env.production",
+}[target];
+const url = parse(readFileSync(file)).DATABASE_URL;
+if (!url) throw new Error("Missing DATABASE_URL in " + file);
+const address = target === "local" ? requireLocalDatabase(url) : new URL(url);
+console.log(target, file, address.host, address.pathname);
+const db = new PrismaClient({ datasourceUrl: url });
 try {
-  if (process.argv.includes("--preflight")) {
+  if (values.preflight) {
     // Use physical columns shared by both schemas. Never print user data.
     const rows = await db.$queryRaw`
       SELECT count(*)::int AS users,
