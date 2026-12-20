@@ -1,4 +1,5 @@
 # Better Auth local rehearsal
+> Historical instructions for checkpoint 1 only. For the current branch use [Checkpoint 2](AUTH_ROLLOUT.md). Codes and links now arrive by email.
 
 Use this branch only on a private development machine. Local verification codes and links are printed in the server terminal. Production builds disable legacy upgrades and new password registration until real delivery is configured. Do not deploy this checkpoint.
 
