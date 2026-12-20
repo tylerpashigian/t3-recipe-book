@@ -253,3 +253,12 @@ model RecipeInstructionStep {
   @@index([instructionSectionId, order])
   @@map("RecipeInstructions")
 }
+
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@index([lastRequest])
+}
