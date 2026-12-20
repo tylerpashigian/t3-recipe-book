@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run --config ../../vitest.config.mts",
     "test:integration": "vitest run --config vitest.integration.config.mts",
-    "build": "next build",
+    "build": "node prisma/check-deployment.mjs && next build",
     "dev": "dotenv -e .env.dev -- next dev",
     "local": "dotenv -e .env.local -- next dev",
     "auth:migration-status": "node prisma/auth-migration-status.mjs",

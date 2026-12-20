@@ -86,6 +86,10 @@ export const betterAuthServer = betterAuth({
     session: {
       create: {
         before: async ({ userId }) => {
+          // Sweep abandoned upgrades even after legacy logins stop.
+          await prisma.authUpgrade.deleteMany({
+            where: { expiresAt: { lte: new Date() } },
+          });
           const user = await prisma.user.findUnique({
             where: { id: userId },
             select: { password: true, isEmailVerified: true },
@@ -96,6 +100,7 @@ export const betterAuthServer = betterAuth({
     },
   },
   rateLimit: {
+    storage: "database",
     enabled: true,
     customRules: {
       "/upgrade/*": { window: 60, max: 10 },

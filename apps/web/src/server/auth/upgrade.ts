@@ -37,7 +37,13 @@ async function pending(token: string | null | undefined) {
   const row = await prisma.authUpgrade.findUnique({
     where: { tokenHash: digest(token) },
   });
-  if (!row || row.expiresAt <= new Date() || row.attempts >= 5) throw expired();
+  if (!row) throw expired();
+  if (row.expiresAt <= new Date() || row.attempts >= 5) {
+    await prisma.authUpgrade.deleteMany({
+      where: { tokenHash: row.tokenHash },
+    });
+    throw expired();
+  }
   return row;
 }
 
