@@ -9,6 +9,8 @@ vi.hoisted(() => {
   }
   vi.stubEnv("DATABASE_URL", url);
   vi.stubEnv("SKIP_ENV_VALIDATION", "1");
+  vi.stubEnv("EMAIL_FROM", "accounts@example.test");
+  vi.stubEnv("RESEND_API_KEY", "re_test");
   vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
   vi.stubEnv("BETTER_AUTH_SECRET", "integration-only-12345678901234567890");
   vi.stubEnv("GOOGLE_CLIENT_ID", "test-client");

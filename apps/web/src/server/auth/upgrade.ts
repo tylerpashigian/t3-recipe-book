@@ -1,4 +1,5 @@
 import "server-only";
+import { sendAuthEmail } from "~/server/email/send";
 import {
   createHash,
   createHmac,
@@ -53,8 +54,6 @@ export const legacyUpgrade = {
         }),
       },
       async (ctx) => {
-        // Local checkpoint only. Never issue a challenge without a delivery channel.
-        if (process.env.NODE_ENV === "production") throw expired();
         const { username, password } = ctx.body;
         const user = await prisma.user.findUnique({
           where: { username },
@@ -95,7 +94,7 @@ export const legacyUpgrade = {
       { method: "GET" },
       async (ctx) => {
         const row = await pending(ctx.getCookie(cookie));
-        return ctx.json({ email: row.email });
+        return ctx.json({ email: row.email, sentAt: row.sentAt });
       },
     ),
     cancelUpgrade: createAuthEndpoint(
@@ -116,9 +115,9 @@ export const legacyUpgrade = {
         body: z.object({ email: z.string().trim().email().max(254) }),
       },
       async (ctx) => {
-        if (process.env.NODE_ENV === "production") throw expired();
         const token = ctx.getCookie(cookie) ?? "";
-        const { tokenHash, userId } = await pending(token);
+        const previous = await pending(token);
+        const { tokenHash, userId } = previous;
         const email = ctx.body.email.toLowerCase();
         const used = await prisma.user.findFirst({
           where: {
@@ -143,7 +142,22 @@ export const legacyUpgrade = {
           throw new APIError("TOO_MANY_REQUESTS", {
             message: "Wait a minute before requesting another code.",
           });
-        console.info("Local upgrade code", email, code);
+        try {
+          await sendAuthEmail(email, { kind: "upgrade", code });
+        } catch {
+          // Keep the last successfully delivered code usable on resend failure.
+          await prisma.authUpgrade.updateMany({
+            where: { tokenHash, codeHash: codeHash(token, code) },
+            data: {
+              email: previous.email,
+              codeHash: previous.codeHash,
+              sentAt: previous.sentAt,
+            },
+          });
+          throw new APIError("SERVICE_UNAVAILABLE", {
+            message: "Unable to send the code. Please try again.",
+          });
+        }
         return ctx.json({ email });
       },
     ),
@@ -151,7 +165,6 @@ export const legacyUpgrade = {
       "/upgrade/confirm",
       { method: "POST", body: z.object({ code: z.string().regex(/^\d{8}$/) }) },
       async (ctx) => {
-        if (process.env.NODE_ENV === "production") throw expired();
         const token = ctx.getCookie(cookie) ?? "";
         const row = await pending(token);
         const { tokenHash, userId, email, passwordHash } = row;
