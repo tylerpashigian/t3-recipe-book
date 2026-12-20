@@ -5,7 +5,8 @@
  * @see https://v0.dev/t/plBYy1Gcqzx
  */
 import React, { useState } from "react";
-import { authClient, useSession, type Session } from "~/lib/auth-client";
+import { SignOutButton } from "~/components/sign-out-button";
+import { useSession, type Session } from "~/lib/auth-client";
 
 import { FaUser } from "react-icons/fa6";
 import NavbarStatic from "./navbar-static";
@@ -61,19 +62,7 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
             >
               View Profile
             </ButtonLink>
-            <Button
-              size={"full"}
-              onClick={() =>
-                void authClient.signOut({
-                  fetchOptions: {
-                    onSuccess: () => window.location.assign("/"),
-                  },
-                })
-              }
-              variant={"ghost"}
-            >
-              <>{"Sign out"}</>
-            </Button>
+            <SignOutButton />
           </>
         ) : (
           <>
