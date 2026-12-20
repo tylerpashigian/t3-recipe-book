@@ -34,7 +34,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   // Cascades cover child rows and join tables. Leave Prisma's migration history intact.
   await prisma.$executeRaw`TRUNCATE "User", "Recipe", "Ingredient", "RecipeCategory",
-    "VerificationToken", "RecipeImportRateLimit" CASCADE`;
+    "VerificationToken", "Verification", "RateLimit", "RecipeImportRateLimit" CASCADE`;
 });
 
 afterAll(async () => {

@@ -152,6 +152,7 @@ test("rejects expired and cancelled challenges and ignores NextAuth cookies", as
     data: { expiresAt: new Date(0) },
   });
   expect((await call("upgrade/send", { email }, cookie)).status).toBe(401);
+  expect(await prisma.authUpgrade.count()).toBe(0);
   const retry = await call("upgrade/start", { username, password });
   const fresh = cookieFor(retry, "forked-upgrade");
   expect((await call("upgrade/cancel", {}, fresh)).status).toBe(200);
@@ -270,3 +271,11 @@ test.each([true, false])(
   },
   15000,
 );
+
+test("persists and enforces the reset quota in PostgreSQL", async () => {
+  for (let i = 0; i < 3; i++) {
+    expect((await call("request-password-reset", { email })).ok).toBe(true);
+  }
+  expect(await prisma.rateLimit.count({ where: { count: 3 } })).toBe(1);
+  expect((await call("request-password-reset", { email })).status).toBe(429);
+});
