@@ -42,6 +42,10 @@ const Login = () => {
           toast.error("Check your inbox to verify your email.");
           return;
         }
+        if (error.status >= 500)
+          return void toast.error(
+            "Unable to sign in or send verification. Please try again.",
+          );
         if (error.status === 429)
           return void toast.error("Please wait before trying again.");
       }
@@ -174,6 +178,12 @@ const Login = () => {
                   )}
                 </form.Field>
 
+                <Link
+                  href="/auth/forgot-password"
+                  className="text-sm underline"
+                >
+                  Forgot your password?
+                </Link>
                 <form.Subscribe
                   selector={(state) =>
                     [

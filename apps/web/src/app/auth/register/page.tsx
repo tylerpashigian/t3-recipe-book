@@ -35,6 +35,10 @@ function Register() {
       password,
       callbackURL: "/auth/login",
     });
+    if (error && error.status >= 500)
+      return void toast.error(
+        "Unable to complete registration. Try signing in to request another verification email.",
+      );
     if (error)
       return void toast.error(
         "Unable to register. Check your details and try again.",
