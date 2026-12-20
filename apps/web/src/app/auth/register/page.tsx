@@ -33,7 +33,7 @@ function Register() {
       email,
       name: email.split("@")[0]!,
       password,
-      callbackURL: "/auth/login",
+      callbackURL: "/auth/verified",
     });
     if (error && error.status >= 500)
       return void toast.error(

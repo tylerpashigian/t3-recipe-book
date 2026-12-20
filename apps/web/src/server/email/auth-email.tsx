@@ -20,6 +20,9 @@ export const subjects = {
   reset: "Reset your Forked password",
 };
 
+// Inline Forked’s herb-primary token for email clients without CSS variables.
+const herb = "#2c543f";
+
 export function AuthEmail(message: AuthMessage) {
   const title = subjects[message.kind];
   return (
@@ -28,8 +31,8 @@ export function AuthEmail(message: AuthMessage) {
       <Preview>{title}</Preview>
       <Body
         style={{
-          backgroundColor: "#faf6ee",
-          color: "#28251f",
+          backgroundColor: "#f8f5ed",
+          color: "#1e2f26",
           fontFamily: "Arial, sans-serif",
           padding: "32px 12px",
         }}
@@ -42,10 +45,17 @@ export function AuthEmail(message: AuthMessage) {
             maxWidth: "480px",
           }}
         >
-          <Text style={{ color: "#8c391c", fontSize: "22px", fontWeight: 700 }}>
+          <Text style={{ color: herb, fontSize: "22px", fontWeight: 700 }}>
             Forked
           </Text>
-          <Heading style={{ fontSize: "24px", lineHeight: "30px" }}>
+          <Heading
+            style={{
+              fontFamily: "Georgia, serif",
+              color: herb,
+              fontSize: "24px",
+              lineHeight: "30px",
+            }}
+          >
             {title}
           </Heading>
           {message.kind === "upgrade" ? (
@@ -56,6 +66,8 @@ export function AuthEmail(message: AuthMessage) {
               </Text>
               <Text
                 style={{
+                  color: herb,
+                  lineHeight: "38px",
                   fontSize: "30px",
                   letterSpacing: "5px",
                   fontWeight: 700,
@@ -79,8 +91,8 @@ export function AuthEmail(message: AuthMessage) {
               <Button
                 href={message.url}
                 style={{
-                  backgroundColor: "#91391e",
-                  color: "#fff",
+                  backgroundColor: herb,
+                  color: "#fdfdfb",
                   padding: "14px 22px",
                   borderRadius: "8px",
                   fontWeight: 700,
@@ -96,7 +108,7 @@ export function AuthEmail(message: AuthMessage) {
             </>
           )}
           <Text
-            style={{ fontSize: "13px", color: "#59534a", marginTop: "28px" }}
+            style={{ fontSize: "13px", color: "#4d6057", marginTop: "28px" }}
           >
             If you didn’t request this email, you can safely ignore it.
           </Text>

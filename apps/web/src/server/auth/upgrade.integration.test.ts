@@ -215,3 +215,58 @@ test("delivers one-time recovery links only for verified credentials and revokes
       .status,
   ).toBe(200);
 });
+
+test.each([true, false])(
+  "verification preserves the browser identity after sign-out = %s",
+  async (logout) => {
+    const first = "person+test2@example.com",
+      second = "person+newtest@example.com";
+    const credentials = {
+      email: first,
+      password: "example-password",
+      name: "A",
+    };
+    await call("sign-up/email", credentials);
+    await prisma.user.update({
+      where: { email: first },
+      data: { isEmailVerified: true },
+    });
+    const session = cookieFor(
+      await call("sign-in/email", credentials),
+      "better-auth.session_token",
+    );
+    expect(session).toBeTruthy();
+    if (logout) expect((await call("sign-out", {}, session)).ok).toBe(true);
+    expect(
+      (
+        await call("sign-up/email", {
+          ...credentials,
+          email: second,
+          callbackURL: "/auth/verified",
+        })
+      ).ok,
+    ).toBe(true);
+    const link = send.mock.calls
+      .at(-1)?.[0]
+      .text.match(/https?:[^\s<>\]]+verify-email[^\s<>\]]+/)?.[0];
+    if (!link) throw new Error("Missing verification link");
+    const result = await betterAuthServer.handler(
+      new Request(link, { headers: { cookie: session } }),
+    );
+    expect(result.headers.get("location")).toContain(
+      "/auth/verified?result=verified",
+    );
+    expect(cookieFor(result, "better-auth.session_token")).toBe("");
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { email: second } }))
+        .isEmailVerified,
+    ).toBe(true);
+    // Deliberately replay the old cookie to verify server-side revocation.
+    const current: unknown = await (
+      await call("get-session", undefined, session)
+    ).json();
+    if (logout) expect(current).toBeNull();
+    else expect(current).toMatchObject({ user: { email: first } });
+  },
+  15000,
+);

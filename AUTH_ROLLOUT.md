@@ -43,3 +43,26 @@ Keep these items until every environment reports zero remaining, active upgrades
 - [ ] Reconcile integration fixtures and tests. Retain coverage for public profile privacy, email login, reset, Google identity, callbacks and recipe ownership. Retire upgrade-only tests and checkpoint documentation.
 - [ ] Use Prisma CLI to generate a separate contract migration after backup. Review AuthUpgrade, User.password, legacyVerifiedAt, VerificationToken and obsolete OAuth columns. Decide retention for legacyAuthMigratedAt. Preserve mapped columns used by Better Auth. Never edit migrations already applied. Commit generated SQL separately from reviewed adjustments.
 - [ ] Remove leftover NextAuth environment secrets after the rollback window. Retire dormant sessions, secure old backups and remove any obsolete provider configuration. Keep the active Google callback.
+
+## Vercel dashboard
+
+In Project Settings → Environment Variables, configure each environment independently. Redeploy after changes. Use a separate database, a fresh stable secret (at least 32 characters), and a sending-only Resend key for Preview. Keep the same secret across redeployments of a given environment.
+
+| Key | Production | Preview |
+| --- | --- | --- |
+| BETTER_AUTH_URL | Canonical HTTPS origin without a path | Leave unset for automatic deployment and branch hosts |
+| BETTER_AUTH_SECRET | Production secret | Separate preview secret |
+| RESEND_API_KEY | Production key | Preview key |
+| EMAIL_FROM | Verified sender such as Forked <accounts@mail.example.com> | Sender authorized for the preview key |
+| GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET | Production OAuth client | Prefer a test OAuth client |
+| DATABASE_URL and OPENAI_API_KEY | Existing production values | Isolated preview values |
+
+Enable Vercel system environment variables. For Preview, Forked uses only the exact VERCEL_URL and VERCEL_BRANCH_URL hosts over HTTPS. Do not set BETTER_AUTH_URL for All Environments or paste a shell expression into the dashboard. For a custom staging domain, override BETTER_AUTH_URL for that branch and use that canonical origin consistently. The NextAuth URL variables are no longer read by Forked. POSTGRES_SHADOW_URL is for local migration development, not authentication.
+
+Google requires an exact authorized redirect URI. Register https://YOUR-HOST/api/auth/callback/google for production and the stable branch URL you use for preview OAuth. Start and finish sign-in on the registered host. Deployment-specific email links work without registering those hosts with Google. Vercel Deployment Protection still applies. Use an authorized browser and avoid changing preview deployments while testing email flows.
+
+## Session checks
+
+- Request verification for a new address, then open the link in a browser authenticated as another account. The verification page must name the active account and offer to continue or switch without changing identity automatically.
+- Sign out and switch. Check that the next session read is empty before the browser returns to login. Open another fresh verification link while signed out and check that no session is created.
+- Test an expired or invalid link and request another through email sign-in. Keep the verified page and session tests after retiring legacy upgrades. Remove the cancelUpgrade option and cookie cleanup alongside the temporary upgrade endpoints.

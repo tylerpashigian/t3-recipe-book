@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isSigningOut } from "~/lib/sign-out";
 import { useSession } from "~/lib/auth-client";
 import { getLoginRedirectUrl } from "~/utils/login-redirect";
 
@@ -11,7 +12,7 @@ function SessionIdentitySync() {
   const userId = session?.user.id ?? null;
 
   useEffect(() => {
-    if (isPending || reloading.current) return;
+    if (isPending || reloading.current || isSigningOut()) return;
 
     // signIn updates client session state before its promise resolves. Use the
     // same destination as the form instead of racing it with a login-page reload.

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { SignOutButton } from "~/components/sign-out-button";
 import { Button } from "@forked/ui/button";
 import { Input } from "@forked/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
@@ -69,15 +70,15 @@ export default function Upgrade() {
       )
       .finally(() => setBusy(false));
   }, []);
-  async function submit(action: "send" | "confirm" | "cancel") {
+  async function submit(action: "send" | "confirm") {
     setBusy(true);
     setMessage("");
     try {
       const result = await request(
         action,
-        action === "confirm" ? { code } : action === "send" ? { email } : {},
+        action === "confirm" ? { code } : { email },
       );
-      if (action === "cancel") return window.location.assign("/auth/login");
+
       if (!result) return setExpired(true);
       if (action === "confirm") {
         sessionStorage.setItem("forked-upgraded", "yes");
@@ -209,14 +210,11 @@ export default function Upgrade() {
                   </Button>
                 </>
               )}
-              <Button
-                variant="ghost"
-                type="button"
+              <SignOutButton
+                destination="/auth/login"
+                cancelUpgrade
                 disabled={busy}
-                onClick={() => void submit("cancel")}
-              >
-                Sign out
-              </Button>
+              />
             </form>
           )}
         </CardContent>

@@ -8,7 +8,20 @@ import { prisma } from "~/server/db";
 import { legacyUpgrade } from "./upgrade";
 
 export const betterAuthServer = betterAuth({
-  baseURL: env.BETTER_AUTH_URL,
+  baseURL:
+    process.env.VERCEL_ENV === "preview" &&
+    !process.env.BETTER_AUTH_URL &&
+    process.env.VERCEL_URL
+      ? {
+          allowedHosts: [
+            process.env.VERCEL_URL,
+            ...(process.env.VERCEL_BRANCH_URL
+              ? [process.env.VERCEL_BRANCH_URL]
+              : []),
+          ],
+          protocol: "https",
+        }
+      : env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
@@ -44,11 +57,24 @@ export const betterAuthServer = betterAuth({
     },
   },
   emailVerification: {
+    autoSignInAfterVerification: false,
     sendOnSignUp: true,
     sendOnSignIn: true,
     expiresIn: 3600,
-    sendVerificationEmail: ({ user, url }) =>
-      sendAuthEmail(user.email, { kind: "verify", url }),
+    sendVerificationEmail: ({ user, url }) => {
+      // Sign-in retries also send verification mail. Keep their original destination
+      // for the next sign-in without changing the successful login redirect.
+      const link = new URL(url);
+      const next = link.searchParams.get("callbackURL");
+      const params = new URLSearchParams({ result: "verified" });
+      if (next && !["/", "/auth/login", "/auth/verified"].includes(next))
+        params.set("callbackUrl", next);
+      link.searchParams.set(
+        "callbackURL",
+        "/auth/verified?" + params.toString(),
+      );
+      return sendAuthEmail(user.email, { kind: "verify", url: link.href });
+    },
   },
   socialProviders: {
     google: {
