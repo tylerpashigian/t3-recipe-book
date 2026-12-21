@@ -100,7 +100,6 @@ export const betterAuthServer = betterAuth({
     },
   },
   rateLimit: {
-    storage: "database",
     enabled: true,
     customRules: {
       "/upgrade/*": { window: 60, max: 10 },

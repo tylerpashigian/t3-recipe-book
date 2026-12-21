@@ -2,7 +2,7 @@
 
 ## Checkpoint 2 setup
 
-Use the existing migration branch and the database copy prepared in [Checkpoint 1](BETTER_AUTH_CHECKPOINT.md). The new shared rate limiter requires a second additive migration. After installing dependencies, check the local target with `pnpm --filter web exec dotenv -e .env.local -- prisma migrate status`. If only `20261220233506_shared_auth_rate_limits` is pending on your checkpoint copy, run `pnpm --filter web exec dotenv -e .env.local -- prisma migrate deploy` followed by `pnpm --filter web exec dotenv -e .env.local -- prisma generate`. Do not reset or seed the copy again.
+Use the existing migration branch and the database copy prepared in [Checkpoint 1](BETTER_AUTH_CHECKPOINT.md). The only required migration for this branch is `20261219194604_expand_better_auth`. Do not reset or seed the copy again.
 
 1. In [Resend Domains](https://resend.com/domains), reuse a verified sending domain or add a dedicated subdomain you control. Publish the DKIM and sending SPF/MX records Resend shows at your DNS provider. Keep existing inbound mail records intact. Check DMARC alignment and wait for verification.
 2. Disable click tracking for the sending domain so verification and password reset URLs stay direct. Leave open tracking off. No inbound setup, webhooks or hosted templates are required.
@@ -28,12 +28,12 @@ Run from the repository root. The report selects DATABASE_URL from the named fil
 
 Append `--preflight` before schema deployment. Verify the printed environment and target. Review any flagged identities manually. Do not link accounts solely by email. Keep production credentials outside version control and remove local copies after use.
 
-Before rollout, rehearse on a backup, verify the sender, Google callback, application origin, and rate limits behind the actual proxy. Better Auth stores counters in PostgreSQL across instances. Verify the proxy supplies a trusted client IP. Instances sharing a database also share quotas. An extra edge limit can reduce database load. Apply the committed schema before switching traffic. Stop old registration writes at cutover. Watch delivery errors, successful sign-ins and remaining counts. If problems occur, pause upgrades and preserve converted accounts. After conversions, rollback requires a compatible app or forward fix. Never overwrite live data with the old snapshot.
+Before rollout, rehearse on a backup, verify the sender, Google callback, application origin, and rate limits behind the actual proxy. Better Auth tracks limits in memory per server instance. Counters reset on restart and are independent across Vercel instances. Verify the proxy supplies a trusted client IP. Use edge throttling if you need a shared limit. Apply the committed schema before switching traffic. Stop old registration writes at cutover. Watch delivery errors, successful sign-ins and remaining counts. If problems occur, pause upgrades and preserve converted accounts. After conversions, rollback requires a compatible app or forward fix. Never overwrite live data with the old snapshot.
 
 ### Deployment order
 
 1. Back up the target, confirm preflight results, and validate the database host and migration history. Use the reviewed commit and a migration connection for this step. Never run deploy with the reporting credential.
-2. Before merging into develop, apply both migrations to development using `pnpm prisma migrate deploy` with the intended DATABASE_URL exported in an isolated shell. Confirm `pnpm prisma migrate status` is clean. The production workflow does not migrate develop. A preview targeting an unmigrated database will fail its build check until redeployed.
+2. Before merging into develop, apply the auth migration to development using `pnpm prisma migrate deploy` with the intended DATABASE_URL exported in an isolated shell. Confirm `pnpm prisma migrate status` is clean. The production workflow does not migrate develop. A preview targeting an unmigrated database will fail its build check until redeployed.
 3. Merge and test https://dev.forkedrecipes.io. Confirm old sessions are rejected, Google returns the original identity, and email links stay on dev. Verify a real upgrade, logout, password reset and migration report.
 4. Before promotion to main, repeat the backup, preflight and additive migration steps for production. The main-only GitHub workflow runs independently of Vercel and should find no pending changes. The web build runs a read-only Prisma status check on Vercel. If it sees pending or failed migrations, resolve the database state first, then redeploy. Keep the package build command enabled in Vercel.
 5. Validate https://forkedrecipes.io and monitor auth errors, rate limits, delivery failures and migration counts. Expired challenges are rejected immediately, deleted on access, and swept during later upgrades and session creation. With no traffic, expired rows may remain until the next sweep.
@@ -44,7 +44,7 @@ Keep these items until every environment reports zero remaining, active upgrades
 
 - [ ] Remove /auth/upgrade, the /api/auth/upgrade/* plugin and registration, temporary cookie, challenge cleanup, legacy rate rules and upgrade-only toast/sessionStorage flag.
 - [ ] Make login email-only. Remove the username fallback request, email-shaped username handling, “Email or username” labels, upgrade wording in the failed-login toast and username instructions on forgot password. Retain username display for historical authors.
-- [ ] Remove the upgrade message from the React Email template and subject map. Retain verification, its signed-in account chooser, password recovery, shared RateLimit storage, session revocation and delivery monitoring.
+- [ ] Remove the upgrade message from the React Email template and subject map. Retain verification, its signed-in account chooser, password recovery, auth rate limits, session revocation and delivery monitoring.
 - [ ] Replace the legacy seed users with verified credential fixtures before retiring the SHA-256 helper. Remove obsolete crypto dependencies only after checking remaining callers.
 - [ ] Remove legacy password checks from session creation and recovery, keeping verified account checks. Review eligibility for required email and name constraints after inspecting actual data.
 - [ ] Archive final aggregate counts. Remove the migration reporting script, both package commands, temporary environment instructions and preflight logic.
