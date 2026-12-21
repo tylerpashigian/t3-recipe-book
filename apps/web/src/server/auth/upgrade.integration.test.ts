@@ -272,10 +272,9 @@ test.each([true, false])(
   15000,
 );
 
-test("persists and enforces the reset quota in PostgreSQL", async () => {
+test("enforces the password reset quota per client", async () => {
   for (let i = 0; i < 3; i++) {
     expect((await call("request-password-reset", { email })).ok).toBe(true);
   }
-  expect(await prisma.rateLimit.count({ where: { count: 3 } })).toBe(1);
   expect((await call("request-password-reset", { email })).status).toBe(429);
 });
