@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@forked/ui/button";
 import { Input } from "@forked/ui/input";
+import AuthCardLayout from "~/app/auth/auth-card-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import { authClient } from "~/lib/auth-client";
 
@@ -44,7 +45,7 @@ export default function PasswordRecovery({ token }: { token?: string }) {
     }
   }
   return (
-    <main className="min-h-dvh mx-auto flex max-w-md flex-col justify-center px-6 py-10">
+    <AuthCardLayout>
       <Card variant="raised">
         <CardHeader>
           <CardTitle>
@@ -144,6 +145,6 @@ export default function PasswordRecovery({ token }: { token?: string }) {
           </Link>
         </CardContent>
       </Card>
-    </main>
+    </AuthCardLayout>
   );
 }

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { SignOutButton } from "~/components/sign-out-button";
 import { Button } from "@forked/ui/button";
 import { Input } from "@forked/ui/input";
+import AuthCardLayout from "~/app/auth/auth-card-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import { getLoginRedirectUrl } from "~/utils/login-redirect";
 
@@ -97,7 +98,7 @@ export default function Upgrade() {
     }
   }
   return (
-    <main className="min-h-dvh mx-auto flex max-w-md flex-col justify-center px-6 py-10">
+    <AuthCardLayout>
       <Card variant="raised">
         <CardHeader>
           <CardTitle>Let’s secure your account</CardTitle>
@@ -219,6 +220,6 @@ export default function Upgrade() {
           )}
         </CardContent>
       </Card>
-    </main>
+    </AuthCardLayout>
   );
 }

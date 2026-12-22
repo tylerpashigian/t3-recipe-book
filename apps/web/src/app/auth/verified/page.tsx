@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { ButtonLink } from "~/components/button-link";
 import { SignOutButton } from "~/components/sign-out-button";
+import AuthCardLayout from "~/app/auth/auth-card-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 import { betterAuthServer } from "~/server/auth/config";
 
@@ -26,7 +27,7 @@ export default async function Verified({
   if (success && !session)
     redirect(login + (login.includes("?") ? "&" : "?") + "verified=1");
   return (
-    <main className="min-h-dvh mx-auto flex max-w-md flex-col justify-center px-6 py-10">
+    <AuthCardLayout>
       <Card variant="raised">
         <CardHeader>
           <CardTitle>
@@ -66,6 +67,6 @@ export default async function Verified({
           </div>
         </CardContent>
       </Card>
-    </main>
+    </AuthCardLayout>
   );
 }

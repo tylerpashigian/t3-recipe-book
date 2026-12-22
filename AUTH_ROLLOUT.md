@@ -2,7 +2,7 @@
 
 ## Checkpoint 2 setup
 
-Use the existing migration branch and the database copy prepared in [Checkpoint 1](BETTER_AUTH_CHECKPOINT.md). The only required migration for this branch is `20261219194604_expand_better_auth`. Do not reset or seed the copy again.
+For local testing, use a disposable copy of the pre-migration database. The only required migration for this branch is `20261219194604_expand_better_auth`. Do not reset or seed the copy again.
 
 1. In [Resend Domains](https://resend.com/domains), reuse a verified sending domain or add a dedicated subdomain you control. Publish the DKIM and sending SPF/MX records Resend shows at your DNS provider. Keep existing inbound mail records intact. Check DMARC alignment and wait for verification.
 2. Disable click tracking for the sending domain so verification and password reset URLs stay direct. Leave open tracking off. No inbound setup, webhooks or hosted templates are required.
@@ -24,9 +24,9 @@ Run from the repository root. The report selects DATABASE_URL from the named fil
 | --- | --- |
 | `pnpm auth:migration-status` | .env.local |
 | `pnpm auth:migration-status --env development` | .env.dev |
-| `pnpm auth:migration-status --env production` | .env.production |
+| `pnpm auth:migration-status --env production` | .env |
 
-Append `--preflight` before schema deployment. Verify the printed environment and target. Review any flagged identities manually. Do not link accounts solely by email. Keep production credentials outside version control and remove local copies after use.
+Append `--preflight` before schema deployment. Verify the printed environment and target. Review any flagged identities manually. Do not link accounts solely by email. Keep credentials outside version control and remove local copies after use.
 
 Before rollout, rehearse on a backup, verify the sender, Google callback, application origin, and rate limits behind the actual proxy. Better Auth tracks limits in memory per server instance. Counters reset on restart and are independent across Vercel instances. Verify the proxy supplies a trusted client IP. Use edge throttling if you need a shared limit. Apply the committed schema before switching traffic. Stop old registration writes at cutover. Watch delivery errors, successful sign-ins and remaining counts. If problems occur, pause upgrades and preserve converted accounts. After conversions, rollback requires a compatible app or forward fix. Never overwrite live data with the old snapshot.
 
@@ -48,7 +48,7 @@ Keep these items until every environment reports zero remaining, active upgrades
 - [ ] Replace the legacy seed users with verified credential fixtures before retiring the SHA-256 helper. Remove obsolete crypto dependencies only after checking remaining callers.
 - [ ] Remove legacy password checks from session creation and recovery, keeping verified account checks. Review eligibility for required email and name constraints after inspecting actual data.
 - [ ] Archive final aggregate counts. Remove the migration reporting script, both package commands, temporary environment instructions and preflight logic.
-- [ ] Reconcile integration fixtures and tests. Retain coverage for public profile privacy, email login, reset, Google identity, callbacks and recipe ownership. Retire upgrade-only tests and checkpoint documentation.
+- [ ] Reconcile integration fixtures and tests. Retain coverage for public profile privacy, email login, reset, Google identity, callbacks and recipe ownership. Retire upgrade-only tests.
 - [ ] Use Prisma CLI to generate a separate contract migration after backup. Review AuthUpgrade, User.password, legacyVerifiedAt, VerificationToken and obsolete OAuth columns. Decide retention for legacyAuthMigratedAt. Preserve mapped columns used by Better Auth. Never edit migrations already applied. Commit generated SQL separately from reviewed adjustments.
 - [ ] Remove leftover NextAuth environment secrets after the rollback window. Retire dormant sessions, secure old backups and remove any obsolete provider configuration. Keep the active Google callback.
 
