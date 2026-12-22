@@ -1,4 +1,5 @@
 import "server-only";
+import { safeReturnPath } from "~/utils/login-redirect";
 import { after } from "next/server";
 import { sendAuthEmail } from "~/server/email/send";
 import { betterAuth } from "better-auth";
@@ -27,6 +28,12 @@ export const betterAuthServer = betterAuth({
     provider: "postgresql",
     transaction: true,
   }),
+  // Server reads cannot reliably forward Set-Cookie. Let the browser refresh via POST.
+  session: {
+    expiresIn: 7 * 24 * 60 * 60,
+    updateAge: 24 * 60 * 60,
+    deferSessionRefresh: true,
+  },
   user: { fields: { emailVerified: "isEmailVerified" } },
   account: { accountLinking: { enabled: false } },
   emailAndPassword: {
@@ -65,15 +72,27 @@ export const betterAuthServer = betterAuth({
       // Sign-in retries also send verification mail. Keep their original destination
       // for the next sign-in without changing the successful login redirect.
       const link = new URL(url);
-      const next = link.searchParams.get("callbackURL");
+      const next = safeReturnPath(
+        link.searchParams.get("callbackURL"),
+        link.origin,
+      );
       const params = new URLSearchParams({ result: "verified" });
-      if (next && !["/", "/auth/login", "/auth/verified"].includes(next))
-        params.set("callbackUrl", next);
+      if (next !== "/") params.set("callbackUrl", next);
       link.searchParams.set(
         "callbackURL",
         "/auth/verified?" + params.toString(),
       );
-      return sendAuthEmail(user.email, { kind: "verify", url: link.href });
+      // Keep provider latency and delivery failures out of public responses.
+      const deliver = async () => {
+        try {
+          await sendAuthEmail(user.email, { kind: "verify", url: link.href });
+        } catch {
+          // sendAuthEmail logs a sanitized delivery failure.
+        }
+      };
+      if (process.env.NODE_ENV === "test") return deliver();
+      after(deliver);
+      return Promise.resolve();
     },
   },
   socialProviders: {

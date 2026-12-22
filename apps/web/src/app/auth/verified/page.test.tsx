@@ -10,7 +10,7 @@ const { getSession, redirect } = vi.hoisted(() => ({
 }));
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("next/headers", () => ({ headers: () => new Headers() }));
-vi.mock("~/server/auth/config", () => ({
+vi.mock("~/server/auth/server", () => ({
   betterAuthServer: { api: { getSession } },
 }));
 
@@ -55,4 +55,17 @@ test.each([
     "href",
     "/auth/login",
   );
+});
+
+test("discards ambiguous verification destinations", async () => {
+  getSession.mockResolvedValue(null);
+  await expect(
+    Verified({
+      searchParams: Promise.resolve({
+        result: "verified",
+        callbackUrl: ["/recipe/create", "/other"],
+      }),
+    }),
+  ).rejects.toThrow("redirect");
+  expect(redirect).toHaveBeenLastCalledWith("/auth/login?verified=1");
 });

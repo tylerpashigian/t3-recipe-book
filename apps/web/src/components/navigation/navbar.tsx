@@ -6,11 +6,11 @@
  */
 import React, { useState } from "react";
 import { SignOutButton } from "~/components/sign-out-button";
+import { getCurrentLoginUrl } from "~/utils/login-redirect";
 import { useSession, type Session } from "~/lib/auth-client";
 
 import { FaUser } from "react-icons/fa6";
 import NavbarStatic from "./navbar-static";
-import { Button } from "@forked/ui/button";
 import { ButtonLink } from "~/components/button-link";
 import {
   Sheet,
@@ -78,17 +78,13 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
                 culinary creations, and connect with fellow food lovers.
               </p>
             </div>
-            <Button
-              size={"full"}
-              onClick={() =>
-                window.location.assign(
-                  "/auth/login?callbackUrl=" +
-                    encodeURIComponent(window.location.href),
-                )
-              }
+            <ButtonLink
+              size="full"
+              href={getCurrentLoginUrl()}
+              onClick={() => setIsDrawerOpen(false)}
             >
-              <>{"Sign in"}</>
-            </Button>
+              Sign in
+            </ButtonLink>
             <ButtonLink
               size={"full"}
               href={"/auth/register"}

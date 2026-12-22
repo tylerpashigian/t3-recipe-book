@@ -1,5 +1,11 @@
-export type AuthFormModel = {
+export type LoginFormModel = {
   username: string;
   password: string;
-  confirmPassword?: string;
+};
+
+export type RegistrationFormModel = {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
 };

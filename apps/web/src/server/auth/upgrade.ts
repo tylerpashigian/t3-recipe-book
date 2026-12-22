@@ -1,3 +1,5 @@
+import { UPGRADE_RESEND_COOLDOWN_MS } from "~/constants/auth";
+import { publicNamePart } from "~/utils/display-name";
 import "server-only";
 import { sendAuthEmail } from "~/server/email/send";
 import {
@@ -134,15 +136,20 @@ export const legacyUpgrade = {
         });
         if (used) throw unavailable();
         const code = randomInt(10000000, 100000000).toString();
+        const sentAt = new Date();
         const sent = await prisma.authUpgrade.updateMany({
           where: {
             tokenHash,
             OR: [
               { sentAt: null },
-              { sentAt: { lt: new Date(Date.now() - 60000) } },
+              {
+                sentAt: {
+                  lte: new Date(sentAt.getTime() - UPGRADE_RESEND_COOLDOWN_MS),
+                },
+              },
             ],
           },
-          data: { email, codeHash: codeHash(token, code), sentAt: new Date() },
+          data: { email, codeHash: codeHash(token, code), sentAt },
         });
         if (!sent.count)
           throw new APIError("TOO_MANY_REQUESTS", {
@@ -164,7 +171,7 @@ export const legacyUpgrade = {
             message: "Unable to send the code. Please try again.",
           });
         }
-        return ctx.json({ email });
+        return ctx.json({ email, sentAt });
       },
     ),
     confirmUpgrade: createAuthEndpoint(
@@ -220,7 +227,8 @@ export const legacyUpgrade = {
                 legacyAuthMigratedAt: null,
               },
               data: {
-                name: user.name ?? user.username,
+                name:
+                  publicNamePart(user.name) ?? publicNamePart(user.username),
                 email,
                 isEmailVerified: true,
                 password: null,

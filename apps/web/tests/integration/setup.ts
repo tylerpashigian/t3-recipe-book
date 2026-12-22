@@ -18,7 +18,7 @@ vi.hoisted(() => {
 });
 
 // Direct callers provide their own session and run outside a Next.js request.
-vi.mock("~/server/auth/config", () => ({ auth: vi.fn() }));
+vi.mock("~/server/auth/session", () => ({ auth: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("server-only", () => ({}));
 

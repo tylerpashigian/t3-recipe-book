@@ -1,50 +1,33 @@
 "use client";
-import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useState } from "react";
+import { useForm } from "@tanstack/react-form";
+import { ButtonLink } from "~/components/button-link";
 import { Button } from "@forked/ui/button";
+import { Field, FieldLabel, FieldError, FieldGroup } from "@forked/ui/field";
 import { Input } from "@forked/ui/input";
+import AuthCardLayout from "~/app/auth/auth-card-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
-import { authClient } from "~/lib/auth-client";
+import { useAuth } from "~/hooks/use-auth";
+
+type Outcome = "accepted" | "invalid" | "offline" | "unavailable" | "mismatch";
+type Submit = (result: Outcome) => void;
 
 export default function PasswordRecovery({ token }: { token?: string }) {
+  const [result, setResult] = useState<Outcome | null>(null);
   const reset = token !== undefined;
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [invalid, setInvalid] = useState(token === "");
-  const [error, setError] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    setBusy(true);
-    setError("");
-    try {
-      if (token) {
-        const newPassword = String(fields.get("password"));
-        if (newPassword !== fields.get("confirm"))
-          return setError("The passwords don’t match.");
-        const result = await authClient.resetPassword({ token, newPassword });
-        if (result.error?.code === "INVALID_TOKEN") return setInvalid(true);
-        if (result.error)
-          return setError("Unable to reset your password. Please try again.");
-      } else {
-        const result = await authClient.requestPasswordReset({
-          email: String(fields.get("email")).trim(),
-          redirectTo: "/auth/reset-password",
-        });
-        if (result.error)
-          return setError(
-            "Unable to request a link. Wait a minute and try again.",
-          );
-      }
-      setDone(true);
-    } catch {
-      setError("Check your connection and try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
+  const done = result === "accepted";
+  const error =
+    result === "offline"
+      ? "Check your connection and try again."
+      : result === "mismatch"
+      ? "The passwords don’t match."
+      : result === "unavailable"
+      ? reset
+        ? "Unable to reset your password. Please try again."
+        : "Unable to request a link. Wait a minute and try again."
+      : null;
   return (
-    <main className="min-h-dvh mx-auto flex max-w-md flex-col justify-center px-6 py-10">
+    <AuthCardLayout>
       <Card variant="raised">
         <CardHeader>
           <CardTitle>
@@ -58,12 +41,16 @@ export default function PasswordRecovery({ token }: { token?: string }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {invalid ? (
+          {token === "" || result === "invalid" ? (
             <p role="alert">
               This link is invalid or expired.{" "}
-              <Link className="underline" href="/auth/forgot-password">
+              <ButtonLink
+                variant="link"
+                size="compact"
+                href="/auth/forgot-password"
+              >
                 Request another link
-              </Link>
+              </ButtonLink>
             </p>
           ) : done ? (
             <p role="status">
@@ -72,78 +59,138 @@ export default function PasswordRecovery({ token }: { token?: string }) {
                 : "If that address has a verified password account, you’ll receive a reset link. Check your spam folder too."}
             </p>
           ) : (
-            <form
-              className="flex flex-col gap-4"
-              onSubmit={(e) => void submit(e)}
-              onChange={() => setError("")}
-            >
+            <div onChange={() => setResult(null)}>
               {reset ? (
-                <>
-                  <label htmlFor="password">
-                    New password (at least 8 characters)
-                  </label>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete="new-password"
-                    minLength={8}
-                    maxLength={128}
-                    required
-                  />
-                  <label htmlFor="confirm">Confirm new password</label>
-                  <Input
-                    id="confirm"
-                    name="confirm"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    aria-invalid={!!error}
-                    aria-describedby={error ? "recovery-error" : undefined}
-                  />
-                </>
+                <ResetForm
+                  token={token}
+                  onResult={setResult}
+                  mismatch={result === "mismatch"}
+                />
               ) : (
-                <>
-                  <p>
-                    Enter the email you use to sign in. If you still use a
-                    username, sign in with it first to upgrade your account.
-                  </p>
-                  <label htmlFor="email">Email address</label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                  />
-                </>
+                <RequestForm onResult={setResult} />
               )}
-              {error && (
-                <p
-                  role="alert"
-                  id="recovery-error"
-                  className="text-sm font-semibold text-red-700"
-                >
-                  {error}
-                </p>
-              )}
-              <Button type="submit" disabled={busy}>
-                {busy
-                  ? "Please wait…"
-                  : reset
-                  ? "Update password"
-                  : "Send reset link"}
-              </Button>
-            </form>
+              {error && <FieldError id="recovery-error">{error}</FieldError>}
+            </div>
           )}
-          <Link
-            className="mt-5 block text-center text-sm underline"
-            href="/auth/login"
-          >
+          <ButtonLink variant="link" size="full" href="/auth/login">
             Back to sign in
-          </Link>
+          </ButtonLink>
         </CardContent>
       </Card>
-    </main>
+    </AuthCardLayout>
+  );
+}
+
+function RequestForm({ onResult }: { onResult: Submit }) {
+  const { requestPasswordReset } = useAuth();
+  const form = useForm({
+    defaultValues: { email: "" },
+    onSubmit: async ({ value }) =>
+      onResult(await requestPasswordReset(value.email)),
+  });
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
+      <p>
+        Enter the email you use to sign in. If you still use a username, sign in
+        with it first to upgrade your account.
+      </p>
+      <Field>
+        <FieldLabel htmlFor="email">Email address</FieldLabel>
+        <form.Field name="email">
+          {(field) => (
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={field.state.value}
+              onChange={(e) => field.handleChange(e.target.value)}
+            />
+          )}
+        </form.Field>
+      </Field>
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(pending) => (
+          <Button type="submit" disabled={pending}>
+            {pending ? "Please wait…" : "Send reset link"}
+          </Button>
+        )}
+      </form.Subscribe>
+    </form>
+  );
+}
+
+function ResetForm({
+  token,
+  onResult,
+  mismatch,
+}: {
+  token: string;
+  onResult: Submit;
+  mismatch: boolean;
+}) {
+  const { resetPassword } = useAuth();
+  const form = useForm({
+    defaultValues: { password: "", confirm: "" },
+    onSubmit: async ({ value }) => {
+      if (value.password !== value.confirm) return onResult("mismatch");
+      onResult(await resetPassword(token, value.password));
+    },
+  });
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
+      <FieldGroup>
+        {(["password", "confirm"] as const).map((name) => (
+          <form.Field name={name} key={name}>
+            {(field) => (
+              <Field>
+                <FieldLabel htmlFor={name}>
+                  {name === "password"
+                    ? "New password (at least 8 characters)"
+                    : "Confirm new password"}
+                </FieldLabel>
+                <Input
+                  id={name}
+                  name={name}
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={name === "password" ? 8 : undefined}
+                  maxLength={128}
+                  required
+                  aria-invalid={name === "confirm" && mismatch}
+                  aria-describedby={
+                    name === "confirm" && mismatch
+                      ? "recovery-error"
+                      : undefined
+                  }
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              </Field>
+            )}
+          </form.Field>
+        ))}
+      </FieldGroup>
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(pending) => (
+          <Button type="submit" disabled={pending}>
+            {pending ? "Please wait…" : "Update password"}
+          </Button>
+        )}
+      </form.Subscribe>
+    </form>
   );
 }

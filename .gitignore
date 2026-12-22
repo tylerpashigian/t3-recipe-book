@@ -48,7 +48,3 @@ docs/
 # Turborepo and workspace dependencies
 .turbo/
 **/node_modules/
-
-# Environment files for read-only migration reports
-.env.production
-.env.development

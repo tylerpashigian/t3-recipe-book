@@ -1,224 +1,87 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
-import { SignOutButton } from "~/components/sign-out-button";
 import { Button } from "@forked/ui/button";
-import { Input } from "@forked/ui/input";
+import { ButtonLink } from "~/components/button-link";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import AuthCardLayout from "~/app/auth/auth-card-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
-import { getLoginRedirectUrl } from "~/utils/login-redirect";
-
-async function request(action: string, data?: Record<string, string>) {
-  const response = await fetch(
-    "/api/auth/upgrade/" + action,
-    data
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        }
-      : { cache: "no-store" },
-  );
-  if (response.status === 401) return null;
-  if (!response.ok)
-    throw new Error(
-      response.status >= 500
-        ? "We couldn’t complete that request. Please try again."
-        : response.status === 429
-        ? "Please wait a minute before trying again."
-        : response.status === 409
-        ? "This email is unavailable. Try another address or contact support."
-        : action === "confirm"
-        ? "That code is incorrect. Enter the latest eight-digit code."
-        : "Check your details and try again.",
-    );
-  return (await response.json()) as { email?: string; sentAt?: string };
-}
+import {
+  getLoginRedirectUrl,
+  getLoginUrl,
+  getLoginReturnPath,
+} from "~/utils/login-redirect";
+import { useAccountUpgrade } from "~/hooks/data/account-upgrade";
+import UpgradeForm from "./upgrade-form";
 
 export default function Upgrade() {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(true);
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    if (!seconds) return;
-    const timer = setTimeout(() => setSeconds(seconds - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [seconds]);
-  const [message, setMessage] = useState("");
-  const [expired, setExpired] = useState(false);
-  const [code, setCode] = useState("");
-  useEffect(() => {
-    void request("status")
-      .then((result) => {
-        if (!result) setExpired(true);
-        if (result?.email) {
-          setEmail(result.email);
-          if (result.sentAt)
-            setSeconds(
-              Math.max(
-                0,
-                60 -
-                  Math.floor((Date.now() - Date.parse(result.sentAt)) / 1000),
-              ),
-            );
-          setSent(true);
-        }
-      })
-      .catch(() =>
-        setMessage("Unable to load your upgrade. Please sign in again."),
-      )
-      .finally(() => setBusy(false));
-  }, []);
-  async function submit(action: "send" | "confirm") {
-    setBusy(true);
-    setMessage("");
-    try {
-      const result = await request(
-        action,
-        action === "confirm" ? { code } : { email },
-      );
-
-      if (!result) return setExpired(true);
-      if (action === "confirm") {
-        sessionStorage.setItem("forked-upgraded", "yes");
-        return window.location.assign(
-          getLoginRedirectUrl(window.location.href),
-        );
-      }
-      setSeconds(60);
-      setSent(true);
-      setCode("");
+  const { status, send, confirm } = useAccountUpgrade();
+  const [editing, setEditing] = useState(false);
+  async function sendCode(email: string) {
+    if (await send.mutateAsync(email)) {
+      setEditing(false);
       toast.success("Verification code sent. Check your inbox.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Please try again.");
-    } finally {
-      setBusy(false);
     }
   }
+  async function verify(code: string) {
+    if (await confirm(code)) {
+      sessionStorage.setItem("forked-upgraded", "yes");
+      window.location.assign(getLoginRedirectUrl(window.location.href));
+    }
+  }
+  const challenge = status.data;
+  const codeStep = !!challenge?.email && !editing;
   return (
-    <main className="min-h-dvh mx-auto flex max-w-md flex-col justify-center px-6 py-10">
+    <AuthCardLayout>
       <Card variant="raised">
         <CardHeader>
           <CardTitle>Let’s secure your account</CardTitle>
         </CardHeader>
         <CardContent>
-          {expired ? (
+          {status.isPending ? (
+            <p role="status">Loading your upgrade…</p>
+          ) : status.isError ? (
+            <p role="alert">
+              Unable to load your upgrade.{" "}
+              <Button
+                variant="link"
+                size="compact"
+                type="button"
+                disabled={status.isFetching}
+                onClick={() => void status.refetch()}
+              >
+                Try again
+              </Button>
+            </p>
+          ) : !challenge ? (
             <p role="alert">
               Your upgrade session has expired.{" "}
-              <a
-                className="underline"
-                href={
-                  typeof window === "undefined"
-                    ? "/auth/login"
-                    : "/auth/login" + window.location.search
-                }
+              <ButtonLink
+                variant="link"
+                size="compact"
+                href={getLoginUrl(
+                  getLoginReturnPath(new URL(window.location.href)),
+                )}
               >
                 Sign in again
-              </a>
+              </ButtonLink>
             </p>
           ) : (
-            <form
-              className="flex flex-col gap-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void submit(sent ? "confirm" : "send");
+            <UpgradeForm
+              key={codeStep ? challenge.sentAt ?? "code" : "email"}
+              email={challenge.email ?? ""}
+              codeStep={codeStep}
+              sentAt={challenge.sentAt}
+              sending={send.isPending}
+              onSubmit={codeStep ? verify : sendCode}
+              onResend={async () => {
+                if (challenge.email) await sendCode(challenge.email);
               }}
-            >
-              <p>
-                We’re improving account security. Verify your email to continue
-                using Forked. Your recipes, favorites and password will stay the
-                same.
-              </p>
-              {sent ? (
-                <>
-                  <label htmlFor="code">
-                    Enter the eight-digit code for {email}
-                  </label>
-                  <Input
-                    id="code"
-                    aria-invalid={!!message}
-                    aria-describedby={message ? "upgrade-error" : undefined}
-                    required
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="[0-9]{8}"
-                    value={code}
-                    onChange={(e) => {
-                      setMessage("");
-                      setCode(e.target.value);
-                    }}
-                  />
-                </>
-              ) : (
-                <>
-                  <label htmlFor="email">
-                    Email address for future sign-ins
-                  </label>
-                  <Input
-                    id="email"
-                    aria-invalid={!!message}
-                    aria-describedby={message ? "upgrade-error" : undefined}
-                    required
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => {
-                      setMessage("");
-                      setEmail(e.target.value);
-                    }}
-                  />
-                </>
-              )}
-              {message && (
-                <p
-                  id="upgrade-error"
-                  role="alert"
-                  className="text-sm font-semibold text-red-700 dark:text-red-400"
-                >
-                  {message}
-                </p>
-              )}
-              <Button disabled={busy} type="submit">
-                {busy
-                  ? "Please wait…"
-                  : sent
-                  ? "Verify and continue"
-                  : "Send verification code"}
-              </Button>
-              {sent && (
-                <>
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    disabled={busy || seconds > 0}
-                    onClick={() => void submit("send")}
-                  >
-                    {seconds ? `Resend in ${seconds}s` : "Resend code"}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setSent(false);
-                      setMessage("");
-                      setCode("");
-                    }}
-                  >
-                    Change email
-                  </Button>
-                </>
-              )}
-              <SignOutButton
-                destination="/auth/login"
-                cancelUpgrade
-                disabled={busy}
-              />
-            </form>
+              onEdit={() => setEditing(true)}
+            />
           )}
         </CardContent>
       </Card>
-    </main>
+    </AuthCardLayout>
   );
 }

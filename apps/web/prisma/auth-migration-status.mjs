@@ -16,7 +16,7 @@ const target = z.enum(["local", "development", "production"]).parse(values.env);
 const file = {
   local: ".env.local",
   development: ".env.dev",
-  production: ".env.production",
+  production: ".env",
 }[target];
 const url = parse(readFileSync(file)).DATABASE_URL;
 if (!url) throw new Error("Missing DATABASE_URL in " + file);

@@ -1,8 +1,9 @@
 import { Analytics } from "@vercel/analytics/next";
 
 import Navbar from "~/components/navigation/navbar";
-import AuthProvider from "~/components/auth-provider";
+import SessionIdentitySync from "~/components/session-identity-sync";
 import ToastWrapper from "./ToastWrapper";
+import AuthToastHandler from "./AuthToastHandler";
 import { TRPCReactProvider } from "~/trpc/react";
 import "~/styles/globals.css";
 import "@fontsource/dm-sans/400.css";
@@ -24,11 +25,11 @@ export default function RootLayout({
       </head>
       <body>
         <Analytics />
-        <AuthProvider>
-          <Navbar />
-          <TRPCReactProvider>{children}</TRPCReactProvider>
-        </AuthProvider>
+        <SessionIdentitySync />
+        <Navbar />
+        <TRPCReactProvider>{children}</TRPCReactProvider>
         <ToastWrapper />
+        <AuthToastHandler />
       </body>
     </html>
   );

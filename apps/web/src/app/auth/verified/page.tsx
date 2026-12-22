@@ -1,32 +1,32 @@
+import { getLoginUrl } from "~/utils/login-redirect";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { ButtonLink } from "~/components/button-link";
 import { SignOutButton } from "~/components/sign-out-button";
+import AuthCardLayout from "~/app/auth/auth-card-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
-import { betterAuthServer } from "~/server/auth/config";
+import { betterAuthServer } from "~/server/auth/server";
 
-export default async function Verified({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    result?: string;
-    error?: string;
-    callbackUrl?: string;
-  }>;
-}) {
+type VerificationSearchParams = {
+  result?: string | string[];
+  error?: string | string[];
+  callbackUrl?: string | string[];
+};
+type Props = { searchParams: Promise<VerificationSearchParams> };
+
+export default async function Verified({ searchParams }: Props) {
   const { result, error, callbackUrl } = await searchParams;
   const session = await betterAuthServer.api.getSession({
     headers: await headers(),
   });
   const success = error === undefined && result === "verified";
-  const login =
-    typeof callbackUrl === "string"
-      ? "/auth/login?callbackUrl=" + encodeURIComponent(callbackUrl)
-      : "/auth/login";
+  const login = getLoginUrl(
+    typeof callbackUrl === "string" ? callbackUrl : "/",
+  );
   if (success && !session)
     redirect(login + (login.includes("?") ? "&" : "?") + "verified=1");
   return (
-    <main className="min-h-dvh mx-auto flex max-w-md flex-col justify-center px-6 py-10">
+    <AuthCardLayout>
       <Card variant="raised">
         <CardHeader>
           <CardTitle>
@@ -66,6 +66,6 @@ export default async function Verified({
           </div>
         </CardContent>
       </Card>
-    </main>
+    </AuthCardLayout>
   );
 }
