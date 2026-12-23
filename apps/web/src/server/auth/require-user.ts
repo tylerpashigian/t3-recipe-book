@@ -2,13 +2,13 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { auth } from "~/server/auth/config";
+import { getLoginUrl } from "~/utils/login-redirect";
 
 export async function requireUser(returnTo: string) {
   const session = await auth();
 
   if (!session?.user.id) {
-    const query = new URLSearchParams({ callbackUrl: returnTo }).toString();
-    redirect(`/auth/login?${query}`);
+    redirect(getLoginUrl(returnTo));
   }
 
   return session.user;
