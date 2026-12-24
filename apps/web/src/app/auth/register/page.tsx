@@ -1,6 +1,7 @@
 "use client";
 
-import { authClient } from "~/lib/auth-client";
+import { useForm } from "@tanstack/react-form";
+import { useRegistration } from "~/hooks/data/registration";
 
 import toast from "react-hot-toast";
 import Link from "next/link";
@@ -11,41 +12,28 @@ import { Button } from "@forked/ui/button";
 import { ButtonLink } from "~/components/button-link";
 import { Input } from "@forked/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
-import { useForm } from "@tanstack/react-form";
-import { AuthFormModel } from "~/models/user";
 
 function Register() {
   const router = useRouter();
 
-  const form = useForm<AuthFormModel>({
-    defaultValues: {
-      username: "",
-      password: "",
-      confirmPassword: "",
-    },
-    onSubmit: ({ value }) => {
-      return handleSubmit(value);
+  const { register } = useRegistration();
+  const form = useForm({
+    defaultValues: { email: "", password: "", confirmPassword: "" },
+    onSubmit: async ({ value: { email, password } }) => {
+      const result = await register({ email, password });
+      if (!result) return;
+      if (result === "unavailable")
+        return void toast.error(
+          "Unable to complete registration. Try signing in to request another verification email.",
+        );
+      if (result === "invalid")
+        return void toast.error(
+          "Unable to register. Check your details and try again.",
+        );
+      toast.success("Check your email for a verification link.");
+      router.push("/auth/login");
     },
   });
-
-  const handleSubmit = async ({ username: email, password }: AuthFormModel) => {
-    const { error } = await authClient.signUp.email({
-      email,
-      name: email.split("@")[0]!,
-      password,
-      callbackURL: "/auth/verified",
-    });
-    if (error && error.status >= 500)
-      return void toast.error(
-        "Unable to complete registration. Try signing in to request another verification email.",
-      );
-    if (error)
-      return void toast.error(
-        "Unable to register. Check your details and try again.",
-      );
-    toast.success("Check your email for a verification link.");
-    router.push("/auth/login");
-  };
 
   return (
     <WithNavBar classes="bg-forked-neutral">
@@ -77,7 +65,7 @@ function Register() {
                 className="flex flex-col gap-4"
               >
                 <form.Field
-                  name="username"
+                  name="email"
                   validators={{
                     onChange: ({ value }) =>
                       value === ""
@@ -89,13 +77,13 @@ function Register() {
                     <div>
                       <label
                         className="mb-1 block text-sm font-bold text-gray-700"
-                        htmlFor="username"
+                        htmlFor="email"
                       >
                         Email
                       </label>
                       <div className="mt-2">
                         <Input
-                          id="username"
+                          id="email"
                           placeholder="Email"
                           required
                           type="email"
@@ -167,7 +155,7 @@ function Register() {
                     <div>
                       <label
                         className="mb-1 block text-sm font-bold text-gray-700"
-                        htmlFor="confirm-password"
+                        htmlFor="confirmPassword"
                       >
                         Confirm Password
                       </label>
