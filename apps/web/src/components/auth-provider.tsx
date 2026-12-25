@@ -2,17 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import { isSigningOut } from "~/lib/sign-out";
-import { useSession } from "~/lib/auth-client";
+import { useAuth } from "~/hooks/use-auth";
 import { getLoginRedirectUrl } from "~/utils/login-redirect";
 
 function SessionIdentitySync() {
-  const { data: session, isPending } = useSession();
+  const { user, isPending, error } = useAuth();
   const initialIdentity = useRef<string | null | undefined>(undefined);
   const reloading = useRef(false);
-  const userId = session?.user.id ?? null;
+  const userId = user?.id ?? null;
 
   useEffect(() => {
-    if (isPending || reloading.current || isSigningOut()) return;
+    if (isPending || error != null || reloading.current || isSigningOut()) return;
 
     // signIn updates client session state before its promise resolves. Use the
     // same destination as the form instead of racing it with a login-page reload.
@@ -34,7 +34,7 @@ function SessionIdentitySync() {
       // Refresh server-rendered identity and discard the previous user's query cache.
       window.location.reload();
     }
-  }, [isPending, userId]);
+  }, [isPending, error, userId]);
 
   return null;
 }

@@ -7,7 +7,8 @@
 import React, { useState } from "react";
 import { SignOutButton } from "~/components/sign-out-button";
 import { getCurrentLoginUrl } from "~/utils/login-redirect";
-import { useSession, type Session } from "~/lib/auth-client";
+import { useAuth } from "~/hooks/use-auth";
+import type { Session } from "~/lib/auth-client";
 
 import { FaUser } from "react-icons/fa6";
 import NavbarStatic from "./navbar-static";
@@ -100,7 +101,7 @@ export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
 };
 
 const Navbar = () => {
-  const { data: session } = useSession();
+  const { session, isPending } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const { ref: scrollMarker, isAbove: scrolled } = useViewportPosition();
 
@@ -131,8 +132,10 @@ const Navbar = () => {
               <ButtonLink href={"/recipe/create"}>Create Recipe</ButtonLink>
             )}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger>
-                {session ? (
+              <SheetTrigger disabled={isPending} aria-busy={isPending}>
+                {isPending ? (
+                  <span aria-label="Checking session">…</span>
+                ) : session ? (
                   <div>
                     <FaUser />
                     <span className="sr-only">Toggle user menu</span>

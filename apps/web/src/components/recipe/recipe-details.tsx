@@ -1,6 +1,6 @@
 import { getDisplayName } from "~/utils/display-name";
 import React, { useState } from "react";
-import { useSession } from "~/lib/auth-client";
+import { useAuth } from "~/hooks/use-auth";
 
 import { Calculator, Clock, Users } from "lucide-react";
 
@@ -38,8 +38,8 @@ const RecipeDetails = ({
   onDelete,
   onFavorite,
 }: Props) => {
-  const { data: session } = useSession();
-  const viewerId = session?.user.id;
+  const { user } = useAuth();
+  const viewerId = user?.id;
   const displayName = getDisplayName(author);
 
   const hasMetadata = recipe.prepTime ?? recipe.cookTime ?? recipe.servings;
