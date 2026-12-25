@@ -1,3 +1,4 @@
+import { publicNamePart } from "~/utils/display-name";
 import "server-only";
 import { sendAuthEmail } from "~/server/email/send";
 import {
@@ -220,7 +221,7 @@ export const legacyUpgrade = {
                 legacyAuthMigratedAt: null,
               },
               data: {
-                name: user.name ?? user.username,
+                name: publicNamePart(user.name) ?? publicNamePart(user.username),
                 email,
                 isEmailVerified: true,
                 password: null,

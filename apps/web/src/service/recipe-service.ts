@@ -61,11 +61,7 @@ type RecipeServiceType = {
   };
   delete: {
     isDeleting: boolean;
-    deleteRecipe: (
-      recipeId: string,
-      authorId: string,
-      onSuccess?: () => void,
-    ) => Promise<void>;
+    deleteRecipe: (recipeId: string, onSuccess?: () => void) => Promise<void>;
   };
   categories: {
     categories?: Category[];
@@ -214,11 +210,10 @@ export const useRecipeService = (
 
   const deleteRecipeHandler = async (
     recipeId: string,
-    authorId: string,
     onSuccess?: () => void,
   ) => {
     return await deleteRecipe(
-      { id: recipeId, authorId: authorId },
+      { id: recipeId },
       {
         onSuccess,
       },

@@ -1,3 +1,4 @@
+import { publicNamePart } from "~/utils/display-name";
 import { z } from "zod";
 import { createTRPCRouter, publicProcedure } from "../trpc";
 
@@ -40,8 +41,8 @@ export const userRouter = createTRPCRouter({
 
       return {
         user: user && {
-          name: user.name,
-          username: user.username,
+          name: publicNamePart(user.name),
+          username: publicNamePart(user.username),
           image: user.image,
         },
         recipes: isoStringRecipes,

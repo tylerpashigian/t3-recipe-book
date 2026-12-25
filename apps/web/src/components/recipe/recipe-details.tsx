@@ -1,3 +1,4 @@
+import { getDisplayName } from "~/utils/display-name";
 import React, { useState } from "react";
 import { useSession } from "~/lib/auth-client";
 
@@ -39,7 +40,7 @@ const RecipeDetails = ({
 }: Props) => {
   const { data: session } = useSession();
   const viewerId = session?.user.id;
-  const displayName = author?.name ?? author?.username;
+  const displayName = getDisplayName(author);
 
   const hasMetadata = recipe.prepTime ?? recipe.cookTime ?? recipe.servings;
 

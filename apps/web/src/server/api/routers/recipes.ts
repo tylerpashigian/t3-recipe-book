@@ -1,3 +1,4 @@
+import { publicNamePart } from "~/utils/display-name";
 import { type Prisma } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { revalidatePath } from "next/cache";
@@ -191,9 +192,9 @@ export const recipesRouter = createTRPCRouter({
         author: author
           ? {
               id: author.id,
-              name: author.name,
+              name: publicNamePart(author.name),
               profilePicture: author.image,
-              username: author.username,
+              username: publicNamePart(author.username),
             }
           : undefined,
       });
@@ -334,9 +335,9 @@ export const recipesRouter = createTRPCRouter({
           recipe: { ...recipe, favoriteCount: 0, isFavorited: false },
           author: {
             id: user.id,
-            name: user.name,
+            name: publicNamePart(user.name),
             profilePicture: user.image,
-            username: user.username,
+            username: publicNamePart(user.username),
           },
         });
       });
@@ -503,10 +504,8 @@ export const recipesRouter = createTRPCRouter({
       });
     }),
   delete: protectedProcedure
-    .input(z.object({ id: z.string(), authorId: z.string() }))
+    .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      if (ctx.session.user.id !== input.authorId)
-        throw new TRPCError({ code: "FORBIDDEN", message: "Forbidden" });
       const deleted = await ctx.prisma.recipe.deleteMany({
         where: { id: input.id, authorId: ctx.session.user.id },
       });

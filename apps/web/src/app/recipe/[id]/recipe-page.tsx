@@ -73,13 +73,13 @@ export default function RecipePage({
   };
 
   const deleteHandler = async () => {
-    if (!recipe?.recipe?.id || !recipe?.author?.id) {
+    if (!recipe?.recipe?.id) {
       toast.error("Invalid recipe");
       return;
     }
 
     await toast.promise(
-      deleteRecipe(recipe.recipe.id, recipe.author.id, () => {
+      deleteRecipe(recipe.recipe.id, () => {
         router.push("/");
       }),
       {
