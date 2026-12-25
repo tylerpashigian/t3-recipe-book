@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
 }));
 vi.mock("~/lib/auth-client", () => ({
+  useSession: () => ({ data: null, isPending: false, error: null }),
   authClient: { signUp: { email: mocks.signUp } },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));

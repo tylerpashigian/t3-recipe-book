@@ -1,7 +1,7 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
-import { useRegistration } from "~/hooks/data/registration";
+import { useAuth } from "~/hooks/use-auth";
 
 import toast from "react-hot-toast";
 import Link from "next/link";
@@ -16,12 +16,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
 function Register() {
   const router = useRouter();
 
-  const { register } = useRegistration();
+  const { register } = useAuth();
   const form = useForm({
     defaultValues: { email: "", password: "", confirmPassword: "" },
     onSubmit: async ({ value: { email, password } }) => {
       const result = await register({ email, password });
-      if (!result) return;
       if (result === "unavailable")
         return void toast.error(
           "Unable to complete registration. Try signing in to request another verification email.",

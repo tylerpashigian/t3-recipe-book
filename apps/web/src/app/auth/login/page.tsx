@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { authClient } from "~/lib/auth-client";
+import { useAuth } from "~/hooks/use-auth";
 import toast from "react-hot-toast";
 import { useForm } from "@tanstack/react-form";
 
@@ -16,6 +16,7 @@ import { AuthFormModel } from "~/models/user";
 import { getLoginRedirectUrl } from "~/utils/login-redirect";
 
 const Login = () => {
+  const { login, loginWithGoogle } = useAuth();
   const getRedirectTo = () => getLoginRedirectUrl(window.location.href);
 
   const form = useForm<AuthFormModel>({
@@ -23,50 +24,36 @@ const Login = () => {
       username: "",
       password: "",
     },
-    onSubmit: ({ value }) => {
-      return handleSubmit(value);
-    },
-  });
-
-  const handleSubmit = async ({ username, password }: AuthFormModel) => {
-    const callbackURL = getRedirectTo();
-    try {
-      if (username.includes("@")) {
-        const { error } = await authClient.signIn.email({
-          email: username.trim(),
-          password,
-          callbackURL,
-        });
-        if (!error) return window.location.assign(callbackURL);
-        if (error.code === "EMAIL_NOT_VERIFIED") {
-          toast.error("Check your inbox to verify your email.");
-          return;
-        }
-        if (error.status >= 500)
+    onSubmit: async ({ value: { username, password } }) => {
+      const callbackURL = getRedirectTo();
+      const result = await login({ username, password, callbackURL });
+      switch (result) {
+        case "signed-in":
+          return window.location.assign(callbackURL);
+        case "upgrade":
+          return window.location.assign(
+            "/auth/upgrade?callbackUrl=" + encodeURIComponent(callbackURL),
+          );
+        case "unverified":
+          return void toast.error("Check your inbox to verify your email.");
+        case "unavailable":
           return void toast.error(
             "Unable to sign in or send verification. Please try again.",
           );
-        if (error.status === 429)
+        case "rate-limited":
           return void toast.error("Please wait before trying again.");
+        case "invalid":
+          return void toast.error(
+            "Unable to sign in. Check your details or use your email if you already upgraded.",
+          );
       }
-      // Email-shaped legacy usernames must still work.
-      const response = await fetch("/api/auth/upgrade/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-      if (response.ok)
-        window.location.assign(
-          "/auth/upgrade?callbackUrl=" + encodeURIComponent(callbackURL),
-        );
-      else
-        toast.error(
-          "Unable to sign in. Check your details or use your email if you already upgraded.",
-        );
-    } catch {
-      toast.error("Unable to sign in. Please try again.");
-    }
-  };
+    },
+  });
+
+  async function handleGoogleLogin() {
+    if (!(await loginWithGoogle(getRedirectTo())))
+      toast.error("Unable to sign in with Google. Please try again.");
+  }
 
   return (
     <WithNavBar classes="bg-forked-neutral">
@@ -93,12 +80,7 @@ const Login = () => {
               <Button
                 variant="outline"
                 size="full"
-                onClick={() =>
-                  void authClient.signIn.social({
-                    provider: "google",
-                    callbackURL: getRedirectTo(),
-                  })
-                }
+                onClick={() => void handleGoogleLogin()}
               >
                 Sign in with Google
               </Button>
