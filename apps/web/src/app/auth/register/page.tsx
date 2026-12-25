@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import { useForm } from "@tanstack/react-form";
+import { useAuth } from "~/hooks/use-auth";
 
 import toast from "react-hot-toast";
 import Link from "next/link";
@@ -11,47 +12,29 @@ import { Button } from "@forked/ui/button";
 import { ButtonLink } from "~/components/button-link";
 import { Input } from "@forked/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@forked/ui/card";
-import { useForm } from "@tanstack/react-form";
-import { AuthFormModel } from "~/models/user";
 
 function Register() {
   const router = useRouter();
 
-  const form = useForm<AuthFormModel>({
-    defaultValues: {
-      username: "",
-      password: "",
-      confirmPassword: "",
-    },
-    onSubmit: ({ value }) => {
-      handleSubmit(value);
+  const { register } = useAuth();
+  const form = useForm({
+    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+    onSubmit: async ({ value: { name, email, password } }) => {
+      const result = await register({ name, email, password });
+      if (result === "unavailable")
+        return void toast.error(
+          "Unable to complete registration. Try signing in to request another verification email.",
+        );
+      if (result === "invalid")
+        return void toast.error(
+          "Unable to register. Check your details and try again.",
+        );
+      toast.success(
+        "If you’re creating a new account, check your inbox for a verification link. You can request another on the sign-in page.",
+      );
+      router.push("/auth/login");
     },
   });
-
-  const handleSubmit = (value: AuthFormModel) => {
-    const userData = {
-      username: value.username,
-      password: value.password,
-    };
-
-    // Make call to backend to create user
-    fetch("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify(userData),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((res) => {
-        if (res.ok) {
-          toast.success("Account created successfully");
-          void router.push("/auth/login");
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
 
   return (
     <WithNavBar classes="bg-forked-neutral">
@@ -65,7 +48,7 @@ function Register() {
               <img src="/forked-logo.png" alt="Logo" className="h-8 w-8" />
               <span>Forked</span>
             </Link>
-            <p className="mt-2 text-forked-secondary-foreground">
+            <p className="text-forked-secondary-foreground mt-2">
               Create your account to start cooking
             </p>
           </div>
@@ -83,26 +66,68 @@ function Register() {
                 className="flex flex-col gap-4"
               >
                 <form.Field
-                  name="username"
+                  name="name"
                   validators={{
                     onChange: ({ value }) =>
-                      value === "" ? "Please enter a username" : undefined,
+                      value.includes("@")
+                        ? "Choose a public name without an @ sign."
+                        : undefined,
                   }}
                 >
                   {(field) => (
                     <div>
                       <label
                         className="mb-1 block text-sm font-bold text-gray-700"
-                        htmlFor="username"
+                        htmlFor="display-name"
                       >
-                        Username
+                        Display name (optional)
+                      </label>
+                      <Input
+                        id="display-name"
+                        autoComplete="nickname"
+                        maxLength={60}
+                        value={field.state.value}
+                        aria-describedby="name-help"
+                        aria-invalid={!!field.state.meta.errors.length}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                      />
+                      <p id="name-help" className="mt-1 text-sm">
+                        Shown on your profile and recipes. Leave blank to appear
+                        as Anonymous.
+                      </p>
+                      {!!field.state.meta.errors.length && (
+                        <p role="alert" className="text-sm text-red-600">
+                          {field.state.meta.errors.join(", ")}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
+                <form.Field
+                  name="email"
+                  validators={{
+                    onChange: ({ value }) =>
+                      value === ""
+                        ? "Please enter an email address"
+                        : undefined,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <label
+                        className="mb-1 block text-sm font-bold text-gray-700"
+                        htmlFor="email"
+                      >
+                        Email
                       </label>
                       <div className="mt-2">
                         <Input
-                          id="username"
-                          placeholder="username"
+                          id="email"
+                          placeholder="Email"
                           required
-                          type="username"
+                          type="email"
                           value={field.state.value}
                           onChange={(e) => field.handleChange(e.target.value)}
                         />
@@ -121,8 +146,8 @@ function Register() {
                   validators={{
                     onChange: ({ value }) => {
                       if (!value) return "Password is required";
-                      if (value.length < 6)
-                        return "Password must be at least 6 characters";
+                      if (value.length < 8)
+                        return "Password must be at least 8 characters";
                       return undefined;
                     },
                   }}
@@ -171,7 +196,7 @@ function Register() {
                     <div>
                       <label
                         className="mb-1 block text-sm font-bold text-gray-700"
-                        htmlFor="confirm-password"
+                        htmlFor="confirmPassword"
                       >
                         Confirm Password
                       </label>

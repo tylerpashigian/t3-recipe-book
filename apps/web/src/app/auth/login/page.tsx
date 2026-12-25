@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
+import ResendVerification from "./resend-verification";
 import Link from "next/link";
 
-import { getProviders, signIn } from "next-auth/react";
+import { useAuth } from "~/hooks/use-auth";
 import toast from "react-hot-toast";
 import { useForm } from "@tanstack/react-form";
 
@@ -18,6 +17,7 @@ import { AuthFormModel } from "~/models/user";
 import { getLoginRedirectUrl } from "~/utils/login-redirect";
 
 const Login = () => {
+  const { login, loginWithGoogle } = useAuth();
   const getRedirectTo = () => getLoginRedirectUrl(window.location.href);
 
   const form = useForm<AuthFormModel>({
@@ -25,49 +25,38 @@ const Login = () => {
       username: "",
       password: "",
     },
-    onSubmit: ({ value }) => {
-      return handleSubmit(value);
+    onSubmit: async ({ value: { username, password } }) => {
+      const callbackURL = getRedirectTo();
+      const result = await login({ username, password, callbackURL });
+      switch (result) {
+        case "signed-in":
+          return window.location.assign(callbackURL);
+        case "upgrade":
+          return window.location.assign(
+            "/auth/upgrade?callbackUrl=" + encodeURIComponent(callbackURL),
+          );
+        case "unverified":
+          return void toast.error(
+            "Check your inbox or request another verification email below.",
+          );
+        case "unavailable":
+          return void toast.error(
+            "Unable to sign in or send verification. Please try again.",
+          );
+        case "rate-limited":
+          return void toast.error("Please wait before trying again.");
+        case "invalid":
+          return void toast.error(
+            "Unable to sign in. Check your details or use your email if you already upgraded.",
+          );
+      }
     },
   });
 
-  const [providers, setProviders] =
-    useState<Awaited<ReturnType<typeof getProviders>>>(null);
-
-  useEffect(() => {
-    const fetchProviders = async () => {
-      const res = await getProviders();
-      if (res) {
-        setProviders(res);
-      }
-    };
-
-    fetchProviders().catch((error) => console.log(error));
-  }, []);
-
-  const handleSubmit = (value: AuthFormModel) => {
-    return signIn("credentials", {
-      username: value.username,
-      password: value.password,
-      redirectTo: getRedirectTo(),
-      redirect: false,
-    })
-      .then((res) => {
-        if (res?.ok && !res?.error) {
-          window.location.assign(getRedirectTo());
-        } else {
-          toast.error("Failed to login! Check your input and try again.");
-          console.log("Failed", res);
-        }
-      })
-      .catch((error) => {
-        console.error("Error during sign in:", error);
-        toast.error("Unable to sign in. Please try again.");
-      });
-  };
-
-  const has3rdPartyProviders = Object.values(providers ?? {}).some(
-    (provider) => provider.name !== "credentials",
-  );
+  async function handleGoogleLogin() {
+    if (!(await loginWithGoogle(getRedirectTo())))
+      toast.error("Unable to sign in with Google. Please try again.");
+  }
 
   return (
     <WithNavBar classes="bg-forked-neutral">
@@ -81,7 +70,7 @@ const Login = () => {
               <img src="/forked-logo.png" alt="Logo" className="h-8 w-8" />
               <span>Forked</span>
             </Link>
-            <p className="mt-2 text-forked-secondary-foreground">
+            <p className="text-forked-secondary-foreground mt-2">
               Welcome back to your recipe collection
             </p>
           </div>
@@ -91,34 +80,22 @@ const Login = () => {
               <CardTitle>Sign In</CardTitle>
             </CardHeader>
             <CardContent>
-              {has3rdPartyProviders ? (
-                <>
-                  {Object.values(providers ?? {}).map((provider) => (
-                    <div key={provider.name} className="">
-                      {provider.name !== "credentials" ? (
-                        <Button
-                          variant={"outline"}
-                          size={"full"}
-                          onClick={() =>
-                            void signIn(provider.id, {
-                              redirectTo: getRedirectTo(),
-                            })
-                          }
-                        >
-                          Sign in with {provider.name}
-                        </Button>
-                      ) : null}
-                    </div>
-                  ))}
-
-                  <div className="relative my-6">
-                    <Separator />
-                    <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-forked-background px-2 text-sm">
-                      or
-                    </span>
-                  </div>
-                </>
-              ) : null}
+              <Button
+                variant="outline"
+                size="full"
+                onClick={() => void handleGoogleLogin()}
+              >
+                Sign in with Google
+              </Button>
+              <p className="mt-1 text-sm">
+                New Google accounts use your Google name publicly.
+              </p>
+              <div className="relative my-6">
+                <Separator />
+                <span className="bg-forked-background absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2 text-sm">
+                  or
+                </span>
+              </div>
 
               <form
                 onSubmit={(event) => {
@@ -132,7 +109,9 @@ const Login = () => {
                   name="username"
                   validators={{
                     onChange: ({ value }) =>
-                      value === "" ? "Please enter a username" : undefined,
+                      value === ""
+                        ? "Please enter your email or username"
+                        : undefined,
                   }}
                 >
                   {(field) => (
@@ -141,14 +120,15 @@ const Login = () => {
                         className="mb-1 block text-sm font-bold text-gray-700"
                         htmlFor="username"
                       >
-                        Username
+                        Email or username
                       </label>
                       <div className="mt-2">
                         <Input
                           id="username"
-                          placeholder="username"
+                          placeholder="Email or username"
                           required
-                          type="username"
+                          type="text"
+                          autoComplete="username"
                           value={field.state.value}
                           onChange={(e) => field.handleChange(e.target.value)}
                         />
@@ -186,6 +166,12 @@ const Login = () => {
                   )}
                 </form.Field>
 
+                <Link
+                  href="/auth/forgot-password"
+                  className="text-sm underline"
+                >
+                  Forgot your password?
+                </Link>
                 <form.Subscribe
                   selector={(state) =>
                     [
@@ -214,6 +200,7 @@ const Login = () => {
                   }}
                 </form.Subscribe>
               </form>
+              <ResendVerification />
             </CardContent>
           </Card>
         </div>

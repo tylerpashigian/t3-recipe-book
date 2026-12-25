@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SessionProvider, useSession } from "next-auth/react";
+import { isSigningOut } from "~/lib/sign-out";
+import { useSession } from "~/lib/auth-client";
 import { getLoginRedirectUrl } from "~/utils/login-redirect";
 
 function SessionIdentitySync() {
-  const { data: session, status } = useSession();
+  const { data: session, isPending } = useSession();
   const initialIdentity = useRef<string | null | undefined>(undefined);
   const reloading = useRef(false);
   const userId = session?.user.id ?? null;
 
   useEffect(() => {
-    if (status === "loading" || reloading.current) return;
+    if (isPending || reloading.current || isSigningOut()) return;
 
     // signIn updates client session state before its promise resolves. Use the
     // same destination as the form instead of racing it with a login-page reload.
@@ -33,7 +34,7 @@ function SessionIdentitySync() {
       // Refresh server-rendered identity and discard the previous user's query cache.
       window.location.reload();
     }
-  }, [status, userId]);
+  }, [isPending, userId]);
 
   return null;
 }
@@ -44,9 +45,9 @@ export default function AuthProvider({
   children: React.ReactNode;
 }) {
   return (
-    <SessionProvider refetchOnWindowFocus refetchInterval={0}>
+    <>
       <SessionIdentitySync />
       {children}
-    </SessionProvider>
+    </>
   );
 }

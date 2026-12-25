@@ -105,10 +105,20 @@ test("rejects another user's edit and preserves the stored recipe", async () => 
   const other = await prisma.user.create({ data: { name: "Lee" } });
   await expect(
     recipesAs(other.id).update({ ...input, id, name: "Edited" }),
-  ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  ).rejects.toMatchObject({ code: "FORBIDDEN" });
   await expect(recipesAs().getDetails({ id })).resolves.toMatchObject({
     recipe: { name: input.name },
   });
+});
+
+test("only the stored author can delete a recipe", async () => {
+  const { author, id } = await createTea();
+  const other = await prisma.user.create({ data: { name: "Lee" } });
+  await expect(recipesAs(other.id).delete({ id })).rejects.toMatchObject({
+    code: "FORBIDDEN",
+  });
+  await author.delete({ id });
+  expect(await prisma.recipe.findUnique({ where: { id } })).toBeNull();
 });
 
 test("searches case-insensitively and requires every selected ingredient", async () => {
@@ -145,5 +155,17 @@ test("shares favorite counts but keeps the viewer's selection private", async ()
   await viewer.favorite({ ...favorite, isFavorited: false });
   await expect(viewer.getDetails({ id })).resolves.toMatchObject({
     recipe: { favoriteCount: 0, isFavorited: false },
+  });
+});
+
+test("keeps email-shaped names out of public recipe responses", async () => {
+  const { id, input } = await createTea();
+  await prisma.user.update({
+    where: { id: input.authorId },
+    data: { name: "name@example.test", username: "alias@example.test" },
+  });
+  expect((await recipesAs().getDetails({ id })).author).toMatchObject({
+    name: null,
+    username: null,
   });
 });
