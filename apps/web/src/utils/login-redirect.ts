@@ -15,3 +15,15 @@ export function getLoginRedirectUrl(loginUrl: string): string {
     return fallback;
   }
 }
+
+export function getLoginUrl(returnTo: string) {
+  return (
+    "/auth/login?" + new URLSearchParams({ callbackUrl: returnTo }).toString()
+  );
+}
+
+export function getCurrentLoginUrl() {
+  return typeof window === "undefined"
+    ? "/auth/login"
+    : getLoginUrl(window.location.href);
+}
