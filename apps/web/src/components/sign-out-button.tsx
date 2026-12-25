@@ -6,12 +6,10 @@ import { signOut } from "~/lib/sign-out";
 
 export function SignOutButton({
   destination = "/",
-  cancelUpgrade = false,
   disabled = false,
   label = "Sign out",
 }: {
   destination?: string;
-  cancelUpgrade?: boolean;
   disabled?: boolean;
   label?: string;
 }) {
@@ -24,7 +22,7 @@ export function SignOutButton({
       disabled={disabled || pending}
       onClick={() => {
         setPending(true);
-        void signOut(destination, cancelUpgrade).catch((error: Error) => {
+        void signOut(destination).catch((error: Error) => {
           setPending(false);
           toast.error(error.message);
         });

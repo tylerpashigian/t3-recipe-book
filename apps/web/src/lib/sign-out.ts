@@ -7,20 +7,18 @@ export function isSigningOut() {
   return signingOut;
 }
 
-export async function signOut(destination: string, cancelUpgrade = false) {
+export async function signOut(destination: string) {
   if (signingOut) return;
   signingOut = true;
   try {
     // The upgrade cookie is scoped to /api/auth/upgrade and isn't sent to sign-out.
     const [session, upgrade] = await Promise.allSettled([
       authClient.signOut({ disableRedirect: true }),
-      cancelUpgrade
-        ? fetch("/api/auth/upgrade/cancel", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: "{}",
-          })
-        : Promise.resolve(null),
+      fetch("/api/auth/upgrade/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      }),
     ]);
     if (
       session.status === "rejected" ||
@@ -28,7 +26,7 @@ export async function signOut(destination: string, cancelUpgrade = false) {
       !session.value.data?.success
     )
       throw new Error("Sign-out failed");
-    if (upgrade.status === "rejected" || (upgrade.value && !upgrade.value.ok))
+    if (upgrade.status === "rejected" || !upgrade.value.ok)
       throw new Error("Cancellation failed");
     const check = await authClient.getSession({
       query: { disableCookieCache: true },

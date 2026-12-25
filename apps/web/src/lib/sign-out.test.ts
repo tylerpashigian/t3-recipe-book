@@ -7,6 +7,7 @@ const replace = vi.fn();
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
   vi.stubGlobal("window", { location: { replace } });
   client.signOut.mockResolvedValue({ data: { success: true }, error: null });
   client.getSession.mockResolvedValue({ data: null, error: null });
@@ -37,7 +38,7 @@ test("cancels the upgrade and signs out once before replacing the page", async (
   const cancel = vi.fn().mockResolvedValue({ ok: true });
   vi.stubGlobal("fetch", cancel);
   const { signOut, isSigningOut } = await import("./sign-out");
-  const pending = signOut("/auth/login", true);
+  const pending = signOut("/auth/login");
   expect(isSigningOut()).toBe(true);
   await signOut("/");
   await pending;
@@ -51,4 +52,13 @@ test("cancels the upgrade and signs out once before replacing the page", async (
     fetchOptions: { cache: "no-store" },
   });
   expect(replace).toHaveBeenCalledExactlyOnceWith("/auth/login");
+});
+
+test("does not report success when ordinary logout fails to cancel an upgrade", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+  const { signOut, isSigningOut } = await import("./sign-out");
+  await expect(signOut("/")).rejects.toThrow("confirm sign-out");
+  expect(client.signOut).toHaveBeenCalledOnce();
+  expect(replace).not.toHaveBeenCalled();
+  expect(isSigningOut()).toBe(false);
 });

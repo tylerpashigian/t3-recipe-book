@@ -211,11 +211,7 @@ export default function Upgrade() {
                   </Button>
                 </>
               )}
-              <SignOutButton
-                destination="/auth/login"
-                cancelUpgrade
-                disabled={busy}
-              />
+              <SignOutButton destination="/auth/login" disabled={busy} />
             </form>
           )}
         </CardContent>
