@@ -348,7 +348,7 @@ export const recipesRouter = createTRPCRouter({
     .input(RecipeSchemaRequest)
     .mutation(async ({ ctx, input }) => {
       if (ctx.session.user.id !== input.authorId) {
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "Unauthorized" });
+        throw new TRPCError({ code: "FORBIDDEN", message: "Forbidden" });
       }
 
       if (!input.id) {
@@ -506,10 +506,11 @@ export const recipesRouter = createTRPCRouter({
     .input(z.object({ id: z.string(), authorId: z.string() }))
     .mutation(async ({ ctx, input }) => {
       if (ctx.session.user.id !== input.authorId)
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "Unauthorized" });
-      await ctx.prisma.recipe.delete({
-        where: { id: input.id },
+        throw new TRPCError({ code: "FORBIDDEN", message: "Forbidden" });
+      const deleted = await ctx.prisma.recipe.deleteMany({
+        where: { id: input.id, authorId: ctx.session.user.id },
       });
+      if (!deleted.count) throw new TRPCError({ code: "FORBIDDEN" });
       revalidatePath(`/recipe/${input.id}`);
       return;
     }),
