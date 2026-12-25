@@ -62,7 +62,7 @@ test("upgrades a six-character legacy password without exposing a session before
     session: null,
   });
   expect((await caller.user.getUser({ id })).user).toEqual({
-    username,
+    username: null,
     name: null,
     image: null,
   });
@@ -108,6 +108,7 @@ test("upgrades a six-character legacy password without exposing a session before
   const migrated = await prisma.user.findUniqueOrThrow({ where: { id } });
   expect(migrated.legacyAuthMigratedAt).toBeInstanceOf(Date);
   expect(migrated).toMatchObject({
+    name: null,
     password: null,
   });
   expect((await call("upgrade/start", { username, password })).status).toBe(
@@ -210,6 +211,9 @@ test("delivers one-time recovery links only for verified credentials and revokes
   const reset = { token, newPassword: "fresh-password" };
   expect((await call("reset-password", reset)).ok).toBe(true);
   expect(await prisma.session.count()).toBe(0);
+  const revoked = cookieFor(signedIn, "better-auth.session_token");
+  expect(revoked).toBeTruthy();
+  expect(await (await call("get-session", {}, revoked)).json()).toBeNull();
   expect((await call("reset-password", reset)).ok).toBe(false);
   expect(
     (await call("sign-in/email", { email, password: reset.newPassword }))
@@ -277,4 +281,70 @@ test("enforces the password reset quota per client", async () => {
     expect((await call("request-password-reset", { email })).ok).toBe(true);
   }
   expect((await call("request-password-reset", { email })).status).toBe(429);
+});
+
+test("server reads defer renewal until the browser can receive the renewed cookie", async () => {
+  const data = { email, name: "Sam", password: "test-password" };
+  await call("sign-up/email", data);
+  const user = await prisma.user.update({
+    where: { email },
+    data: { isEmailVerified: true },
+  });
+  const cookie = cookieFor(
+    await call("sign-in/email", data),
+    "better-auth.session_token",
+  );
+  expect(cookie).toBeTruthy();
+  const read = () => call("get-session", undefined, cookie);
+  const fresh = await read();
+  expect(await fresh.json()).toMatchObject({ needsRefresh: false });
+  expect(cookieFor(fresh, "better-auth.session_token")).toBe("");
+  const expiresAt = new Date(Date.now() + 5 * 86400000);
+  await prisma.session.updateMany({
+    where: { userId: user.id },
+    data: { expiresAt },
+  });
+  const stale = await read();
+  expect(await stale.json()).toMatchObject({ needsRefresh: true });
+  expect(cookieFor(stale, "better-auth.session_token")).toBe("");
+  const stored = () =>
+    prisma.session.findFirstOrThrow({ where: { userId: user.id } });
+  expect((await stored()).expiresAt).toEqual(expiresAt);
+  const refreshed = await call("get-session", {}, cookie);
+  expect(refreshed.status).toBe(200);
+  expect(cookieFor(refreshed, "better-auth.session_token")).toBeTruthy();
+  expect((await stored()).expiresAt.getTime()).toBeGreaterThan(
+    expiresAt.getTime(),
+  );
+  await prisma.session.updateMany({
+    where: { userId: user.id },
+    data: { expiresAt: new Date(0) },
+  });
+  expect(await (await call("get-session", {}, cookie)).json()).toBeNull();
+  expect(await prisma.session.count()).toBe(0);
+});
+
+test("verification delivery failures allow a private retry without revealing account status", async () => {
+  const data = { email, password: "test-password", name: "Anonymous" };
+  send.mockResolvedValueOnce({
+    data: null,
+    error: { message: "delivery rejected" },
+  });
+  expect((await call("sign-up/email", data)).ok).toBe(true);
+  const request = (address: string) =>
+    call("send-verification-email", {
+      email: address,
+      callbackURL: "/auth/verified",
+    });
+  const missing = await request("unknown@example.test");
+  expect(missing.ok).toBe(true);
+  const baseline: unknown = await missing.json();
+  send.mockResolvedValueOnce({
+    data: null,
+    error: { message: "delivery rejected" },
+  });
+  expect(await (await request(email)).json()).toEqual(baseline);
+  expect(await (await request(email)).json()).toEqual(baseline);
+  expect(send.mock.calls.at(-1)?.[0].text).toContain("verify-email");
+  expect(await prisma.session.count()).toBe(0);
 });

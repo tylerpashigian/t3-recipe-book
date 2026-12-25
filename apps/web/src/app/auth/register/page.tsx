@@ -18,9 +18,9 @@ function Register() {
 
   const { register } = useAuth();
   const form = useForm({
-    defaultValues: { email: "", password: "", confirmPassword: "" },
-    onSubmit: async ({ value: { email, password } }) => {
-      const result = await register({ email, password });
+    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+    onSubmit: async ({ value: { name, email, password } }) => {
+      const result = await register({ name, email, password });
       if (result === "unavailable")
         return void toast.error(
           "Unable to complete registration. Try signing in to request another verification email.",
@@ -29,7 +29,9 @@ function Register() {
         return void toast.error(
           "Unable to register. Check your details and try again.",
         );
-      toast.success("Check your email for a verification link.");
+      toast.success(
+        "If you’re creating a new account, check your inbox for a verification link. You can request another on the sign-in page.",
+      );
       router.push("/auth/login");
     },
   });
@@ -63,6 +65,46 @@ function Register() {
                 }}
                 className="flex flex-col gap-4"
               >
+                <form.Field
+                  name="name"
+                  validators={{
+                    onChange: ({ value }) =>
+                      value.includes("@")
+                        ? "Choose a public name without an @ sign."
+                        : undefined,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <label
+                        className="mb-1 block text-sm font-bold text-gray-700"
+                        htmlFor="display-name"
+                      >
+                        Display name (optional)
+                      </label>
+                      <Input
+                        id="display-name"
+                        autoComplete="nickname"
+                        maxLength={60}
+                        value={field.state.value}
+                        aria-describedby="name-help"
+                        aria-invalid={!!field.state.meta.errors.length}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                      />
+                      <p id="name-help" className="mt-1 text-sm">
+                        Shown on your profile and recipes. Leave blank to appear
+                        as Anonymous.
+                      </p>
+                      {!!field.state.meta.errors.length && (
+                        <p role="alert" className="text-sm text-red-600">
+                          {field.state.meta.errors.join(", ")}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
                 <form.Field
                   name="email"
                   validators={{

@@ -20,9 +20,10 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-async function submit() {
+async function submit(name?: string) {
   const user = userEvent.setup();
   render(<Register />);
+  if (name) await user.type(screen.getByLabelText(/display name/i), name);
   await user.type(screen.getByLabelText(/^email$/i), "cook@example.com");
   await user.type(screen.getByLabelText(/^password$/i), "test-password");
   await user.type(screen.getByLabelText(/confirm password/i), "test-password");
@@ -35,7 +36,7 @@ test("registers once and directs the user to sign in after verification", async 
   await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/auth/login"));
   expect(mocks.signUp).toHaveBeenCalledExactlyOnceWith({
     email: "cook@example.com",
-    name: "cook",
+    name: "Anonymous",
     password: "test-password",
     callbackURL: "/auth/verified",
   });
@@ -60,3 +61,11 @@ test.each([400, 500, 0])(
     expect(mocks.push).not.toHaveBeenCalled();
   },
 );
+
+test("uses the chosen public name independently of the email", async () => {
+  mocks.signUp.mockResolvedValueOnce({ error: null });
+  await submit("  Chef T  ");
+  expect(mocks.signUp).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "Chef T" }),
+  );
+});

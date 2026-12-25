@@ -73,4 +73,8 @@ Google requires an exact authorized redirect URI. Register `https://forkedrecipe
 
 - Request verification for a new address, then open the link in a browser authenticated as another account. The verification page must name the active account and offer to continue or switch without changing identity automatically.
 - Sign out and switch. Check that the next session read is empty before the browser returns to login. Open another fresh verification link while signed out and check for a direct redirect to login with one success toast and no new session.
-- Test an expired or invalid link and request another through email sign-in. Keep the verified page and session tests after retiring legacy upgrades. Remove the cancelUpgrade option and cookie cleanup alongside the temporary upgrade endpoints.
+- Test an expired or invalid link and request another through the resend form on the sign-in page. Keep the verified page and session tests after retiring legacy upgrades. Remove the unconditional upgrade cancellation request in lib/sign-out.ts and cookie cleanup alongside the temporary upgrade endpoints.
+
+- Leave display name blank during signup and confirm public attribution is Anonymous. Verify a custom nickname and Google attribution separately.
+- Simulate a rejected verification delivery and retry through Resend verification email on the login page. Check sanitized server logs and Resend delivery status.
+- Browser session reads request a POST renewal after 24 hours. Confirm the cookie and database expiration advance together and that expired sessions stay signed out.

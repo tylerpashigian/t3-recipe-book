@@ -1,25 +1,25 @@
+import { getDisplayName } from "~/utils/display-name";
 import { authClient } from "~/lib/auth-client";
 
-export type RegistrationResult =
-  | "verification-sent"
-  | "invalid"
-  | "unavailable";
+export type RegistrationResult = "accepted" | "invalid" | "unavailable";
 
 export async function register({
+  name,
   email,
   password,
 }: {
+  name?: string;
   email: string;
   password: string;
 }): Promise<RegistrationResult> {
   try {
     const { error } = await authClient.signUp.email({
       email,
-      name: email.split("@")[0]!,
+      name: getDisplayName({ name }),
       password,
       callbackURL: "/auth/verified",
     });
-    if (!error) return "verification-sent";
+    if (!error) return "accepted";
     return error.status >= 400 && error.status < 500
       ? "invalid"
       : "unavailable";
@@ -73,5 +73,18 @@ export async function loginWithGoogle(callbackURL: string) {
     return !error;
   } catch {
     return false;
+  }
+}
+
+export async function resendVerification(email: string, callbackURL: string) {
+  try {
+    const { error } = await authClient.sendVerificationEmail({
+      email: email.trim(),
+      callbackURL,
+    });
+    if (!error) return "accepted";
+    return error.status === 429 ? "rate-limited" : "unavailable";
+  } catch {
+    return "unavailable";
   }
 }

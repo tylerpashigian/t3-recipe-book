@@ -2,7 +2,12 @@
 
 import { useSession } from "~/lib/auth-client";
 
-import { register, login, loginWithGoogle } from "~/service/auth-service";
+import {
+  register,
+  login,
+  loginWithGoogle,
+  resendVerification,
+} from "~/service/auth-service";
 
 export function useAuth() {
   const { data, isPending, error } = useSession();
@@ -18,5 +23,6 @@ export function useAuth() {
     register,
     login,
     loginWithGoogle,
+    resendVerification,
   };
 }

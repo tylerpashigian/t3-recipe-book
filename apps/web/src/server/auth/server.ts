@@ -27,6 +27,12 @@ export const betterAuthServer = betterAuth({
     provider: "postgresql",
     transaction: true,
   }),
+  // Server reads cannot reliably forward Set-Cookie. Let the browser refresh via POST.
+  session: {
+    expiresIn: 7 * 24 * 60 * 60,
+    updateAge: 24 * 60 * 60,
+    deferSessionRefresh: true,
+  },
   user: { fields: { emailVerified: "isEmailVerified" } },
   account: { accountLinking: { enabled: false } },
   emailAndPassword: {
@@ -73,7 +79,17 @@ export const betterAuthServer = betterAuth({
         "callbackURL",
         "/auth/verified?" + params.toString(),
       );
-      return sendAuthEmail(user.email, { kind: "verify", url: link.href });
+      // Keep provider latency and delivery failures out of public responses.
+      const deliver = async () => {
+        try {
+          await sendAuthEmail(user.email, { kind: "verify", url: link.href });
+        } catch {
+          // sendAuthEmail logs a sanitized delivery failure.
+        }
+      };
+      if (process.env.NODE_ENV === "test") return deliver();
+      after(deliver);
+      return Promise.resolve();
     },
   },
   socialProviders: {

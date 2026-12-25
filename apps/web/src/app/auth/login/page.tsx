@@ -1,5 +1,6 @@
 "use client";
 
+import ResendVerification from "./resend-verification";
 import Link from "next/link";
 
 import { useAuth } from "~/hooks/use-auth";
@@ -35,7 +36,9 @@ const Login = () => {
             "/auth/upgrade?callbackUrl=" + encodeURIComponent(callbackURL),
           );
         case "unverified":
-          return void toast.error("Check your inbox to verify your email.");
+          return void toast.error(
+            "Check your inbox or request another verification email below.",
+          );
         case "unavailable":
           return void toast.error(
             "Unable to sign in or send verification. Please try again.",
@@ -84,6 +87,9 @@ const Login = () => {
               >
                 Sign in with Google
               </Button>
+              <p className="mt-1 text-sm">
+                New Google accounts use your Google name publicly.
+              </p>
               <div className="relative my-6">
                 <Separator />
                 <span className="bg-forked-background absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-2 text-sm">
@@ -194,6 +200,7 @@ const Login = () => {
                   }}
                 </form.Subscribe>
               </form>
+              <ResendVerification />
             </CardContent>
           </Card>
         </div>
