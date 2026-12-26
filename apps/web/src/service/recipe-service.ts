@@ -4,7 +4,7 @@ import {
   convertRecipeSummarySchemaToRecipeSummary,
 } from "~/models/mappings/recipe";
 import {
-  RecipeSummary,
+  type RecipeSummary,
   type Category,
   type FullRecipe,
   type RecipeFormModel,
@@ -20,7 +20,6 @@ import { getQueryKey } from "@trpc/react-query";
 import { convertIngredientSchemaToIngredientSummary } from "~/models/mappings/ingredient";
 import { type IngredientSummary } from "~/models/ingredient";
 import {
-  RecipeSummarySchema,
   type FullRecipeSchemaType,
   type GetDetailsOutput,
   type RecipeSchemaResponseType,
@@ -61,11 +60,7 @@ type RecipeServiceType = {
   };
   delete: {
     isDeleting: boolean;
-    deleteRecipe: (
-      recipeId: string,
-      authorId: string,
-      onSuccess?: () => void,
-    ) => Promise<void>;
+    deleteRecipe: (recipeId: string, onSuccess?: () => void) => Promise<void>;
   };
   categories: {
     categories?: Category[];
@@ -214,11 +209,10 @@ export const useRecipeService = (
 
   const deleteRecipeHandler = async (
     recipeId: string,
-    authorId: string,
     onSuccess?: () => void,
   ) => {
     return await deleteRecipe(
-      { id: recipeId, authorId: authorId },
+      { id: recipeId },
       {
         onSuccess,
       },
