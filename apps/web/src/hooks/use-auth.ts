@@ -15,7 +15,13 @@ import {
 } from "~/service/auth-service";
 
 export function useAuth() {
-  const { data, isPending, error } = useSession();
+  const {
+    data,
+    isPending,
+    isRefetching,
+    error,
+    refetch: refetchSession,
+  } = useSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
   async function signOut(destination: string) {
     setIsSigningOut(true);
@@ -31,15 +37,18 @@ export function useAuth() {
     }
   }
 
-  // Match the verified identity required by server/auth/session.ts.
+  // Better Auth retains the last session on network failures. A 401 revokes it.
+  const unauthorized = error?.status === 401;
   const session =
-    !isPending && !error && data?.user.emailVerified ? data : null;
+    !isPending && !unauthorized && data?.user.emailVerified ? data : null;
   return {
     session,
     user: session?.user ?? null,
     isPending,
-    error,
+    isRefetching,
+    error: unauthorized ? null : error,
     isAuthenticated: !!session,
+    refetchSession,
     register,
     requestPasswordReset,
     resetPassword,

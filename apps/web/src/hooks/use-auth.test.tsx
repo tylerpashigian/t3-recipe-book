@@ -18,7 +18,7 @@ test("only exposes a resolved, verified identity", () => {
   for (const state of [
     { data: null },
     { data: { user: { ...user, emailVerified: false } } },
-    { data, error: new Error("offline") },
+    { data, error: { status: 401 } },
   ]) {
     useSession.mockReturnValue({ ...state, isPending: false });
     rerender();
@@ -27,6 +27,10 @@ test("only exposes a resolved, verified identity", () => {
   useSession.mockReturnValue({ data, isPending: false });
   rerender();
   expect(result.current.user).toEqual(user);
+  const error = new Error("offline");
+  useSession.mockReturnValue({ data, isPending: false, error });
+  rerender();
+  expect(result.current).toMatchObject({ user, session: data, error });
 });
 
 const logout = vi.hoisted(() => vi.fn());
