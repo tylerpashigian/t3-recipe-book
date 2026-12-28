@@ -1,4 +1,3 @@
-import { SignOutButton } from "~/components/sign-out-button";
 import { getCurrentLoginUrl } from "~/utils/login-redirect";
 import type { Session } from "~/lib/auth-client";
 import { FaUser } from "react-icons/fa6";
@@ -6,9 +5,15 @@ import { ButtonLink } from "~/components/button-link";
 import { Button } from "@forked/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@forked/ui/avatar";
 
+export type DrawerProfile = Pick<
+  Session["user"],
+  "id" | "name" | "email" | "image"
+>;
+
 type Props = {
   onClose: () => void;
-  session: Session | null;
+  user?: DrawerProfile | null;
+  onSignOut: () => void;
   isPending: boolean;
   hasError: boolean;
   onRetry: () => void;
@@ -16,7 +21,8 @@ type Props = {
 
 export const AuthShowcase = ({
   onClose,
-  session,
+  user,
+  onSignOut,
   isPending,
   hasError,
   onRetry,
@@ -46,19 +52,16 @@ export const AuthShowcase = ({
     );
   }
 
-  const displayName: string | undefined = session?.user.name ?? undefined;
+  const displayName: string | undefined = user?.name ?? undefined;
 
   return (
     <div className="flex min-w-[20vw] flex-col items-start space-y-3">
       <div className="flex w-full flex-col items-center space-y-3 pt-4">
-        {!!session ? (
+        {!!user ? (
           <>
             <div className="flex flex-col items-center md:items-center">
               <Avatar size="lg" variant="framed">
-                <AvatarImage
-                  alt="User Avatar"
-                  src={session.user?.image ?? ""}
-                />
+                <AvatarImage alt="User Avatar" src={user.image ?? ""} />
                 <AvatarFallback>
                   <FaUser />
                 </AvatarFallback>
@@ -66,20 +69,23 @@ export const AuthShowcase = ({
               {displayName ? (
                 <h3 className="text-foreground font-semibold">{displayName}</h3>
               ) : null}
-              {session.user.email ? (
+              {user.email ? (
                 <p className="text-forked-secondary-foreground text-sm">
-                  {session.user.email}
+                  {user.email}
                 </p>
               ) : null}
             </div>
-            <ButtonLink
-              size="full"
-              onClick={onClose}
-              href={`/user/${session.user.id}`}
-            >
+            <ButtonLink size="full" onClick={onClose} href={`/user/${user.id}`}>
               View Profile
             </ButtonLink>
-            <SignOutButton />
+            <Button
+              type="button"
+              size="full"
+              variant="ghost"
+              onClick={onSignOut}
+            >
+              Sign out
+            </Button>
           </>
         ) : (
           <>

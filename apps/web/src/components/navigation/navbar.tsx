@@ -20,13 +20,36 @@ import {
 } from "@forked/ui/sheet";
 import { useViewportPosition } from "~/hooks/use-viewport-position";
 import { cn } from "~/lib/utils";
-import { AuthShowcase } from "./auth-showcase";
+import { AuthShowcase, type DrawerProfile } from "./auth-showcase";
 
 const Navbar = () => {
-  const { session, isPending, isRefetching, error, refetchSession } = useAuth();
-  const checkingSession = isPending || isRefetching;
+  const {
+    session,
+    isPending,
+    isRefetching,
+    error,
+    refetchSession,
+    signOut,
+    isSigningOut,
+  } = useAuth();
+  // Radix keeps the sheet mounted during its exit animation. Keep the
+  // profile stable while Better Auth clears and rechecks the session.
+  const [closingProfile, setClosingProfile] = useState<DrawerProfile | null>(
+    null,
+  );
+  const profile = isSigningOut ? closingProfile : session?.user;
+  const checkingSession =
+    !isSigningOut && (isPending || (isRefetching && !profile));
   const [isOpen, setIsOpen] = useState(false);
   const { ref: scrollMarker, isAbove: scrolled } = useViewportPosition();
+
+  function handleSignOut() {
+    if (!session || isSigningOut) return;
+    const { id, email, name, image } = session.user;
+    setClosingProfile({ id, email, name, image });
+    setIsOpen(false);
+    void signOut("/");
+  }
 
   return (
     <>
@@ -51,14 +74,14 @@ const Navbar = () => {
         >
           <NavbarStatic />
           <div className="flex gap-2">
-            {!!session && (
+            {!!profile && (
               <ButtonLink href={PROTECTED_ROUTES.createRecipe}>
                 Create Recipe
               </ButtonLink>
             )}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger>
-                {checkingSession || error != null || session != null ? (
+              <SheetTrigger disabled={isSigningOut}>
+                {checkingSession || error != null || profile != null ? (
                   <div>
                     <FaUser />
                     <span className="sr-only">Toggle user menu</span>
@@ -82,9 +105,10 @@ const Navbar = () => {
                 </SheetHeader>
                 <AuthShowcase
                   onClose={() => setIsOpen(false)}
-                  session={session}
+                  user={profile}
+                  onSignOut={handleSignOut}
                   isPending={checkingSession}
-                  hasError={!!error}
+                  hasError={!isSigningOut && !!error}
                   onRetry={() => void refetchSession()}
                 />
               </SheetContent>
