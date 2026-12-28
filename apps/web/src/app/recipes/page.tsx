@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { PROTECTED_ROUTES } from "~/utils/protected-routes";
 import Head from "next/head";
 
 import { Search, X } from "lucide-react";
@@ -57,7 +58,11 @@ const Recipes = () => {
                 </p>
               </div>
               <div className="shrink-0">
-                <ButtonLink size="lg" fullWidth href="/recipe/create">
+                <ButtonLink
+                  size="lg"
+                  fullWidth
+                  href={PROTECTED_ROUTES.createRecipe}
+                >
                   Add a recipe
                 </ButtonLink>
               </div>

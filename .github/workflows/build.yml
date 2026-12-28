@@ -29,9 +29,10 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/recipe_build
       POSTGRES_SHADOW_URL: postgresql://postgres:postgres@localhost:5432/postgres
-      NEXTAUTH_SECRET: ci-only-secret
-      NEXTAUTH_URL: http://localhost:3000
-      NEXT_PUBLIC_NEXTAUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-only-secret-12345678901234567890
+      BETTER_AUTH_URL: http://localhost:3000
+      RESEND_API_KEY: ci-placeholder
+      EMAIL_FROM: accounts@example.test
       GOOGLE_CLIENT_ID: ci-placeholder
       GOOGLE_CLIENT_SECRET: ci-placeholder
       OPENAI_API_KEY: ci-placeholder

@@ -1,3 +1,4 @@
+import { PROTECTED_ROUTES } from "~/utils/protected-routes";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -84,7 +85,11 @@ const LandingCollection = ({ builderProjection }: LandingCollectionProps) => {
             </p>
           </div>
           <div className="shrink-0">
-            <ButtonLink size="lg" fullWidth href="/recipe/create">
+            <ButtonLink
+              size="lg"
+              fullWidth
+              href={PROTECTED_ROUTES.createRecipe}
+            >
               Start your collection
             </ButtonLink>
           </div>

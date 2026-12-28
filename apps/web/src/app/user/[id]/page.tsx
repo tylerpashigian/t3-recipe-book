@@ -1,3 +1,4 @@
+import { getDisplayName } from "~/utils/display-name";
 import React from "react";
 
 import { Metadata } from "next";
@@ -30,7 +31,7 @@ const Profile = async ({ params }: Props) => {
     toast.error("User not found");
   }
 
-  const displayName = user?.name ?? user?.username;
+  const displayName = getDisplayName(user);
 
   return (
     <WithNavBar classes="bg-forked-neutral">

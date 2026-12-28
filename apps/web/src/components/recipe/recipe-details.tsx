@@ -1,5 +1,5 @@
+import { getDisplayName } from "~/utils/display-name";
 import React, { useState } from "react";
-import { useSession } from "next-auth/react";
 
 import { Calculator, Clock, Users } from "lucide-react";
 
@@ -21,7 +21,8 @@ export enum DetailsPageType {
 }
 
 type Props = {
-  isViewerStateReady?: boolean;
+  canManage?: boolean;
+  canFavorite?: boolean;
   recipe: Recipe;
   author?: Author;
   pageTypeHandler: () => void;
@@ -30,16 +31,15 @@ type Props = {
 };
 
 const RecipeDetails = ({
-  isViewerStateReady = true,
+  canManage = false,
+  canFavorite = false,
   recipe,
   author,
   pageTypeHandler,
   onDelete,
   onFavorite,
 }: Props) => {
-  const { data: session } = useSession();
-  const viewerId = session?.user.id;
-  const displayName = author?.name ?? author?.username;
+  const displayName = getDisplayName(author);
 
   const hasMetadata = recipe.prepTime ?? recipe.cookTime ?? recipe.servings;
 
@@ -92,7 +92,7 @@ const RecipeDetails = ({
                   {recipe.name}
                 </h1>
                 <div className="flex items-center gap-3">
-                  {!!viewerId && author && isViewerStateReady && (
+                  {canFavorite && (
                     <LikeButton
                       isInitiallyLiked={recipe.isFavorited}
                       onClick={(favorited: boolean) =>
@@ -103,7 +103,7 @@ const RecipeDetails = ({
                   <span>{recipe.favoriteCount} Favorites(s)</span>
                 </div>
               </div>
-              {!!viewerId && viewerId === author?.id ? (
+              {canManage ? (
                 <div className="flex gap-2">
                   <Button onClick={pageTypeHandler}>Edit</Button>
                   <Button

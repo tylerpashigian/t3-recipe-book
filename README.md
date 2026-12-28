@@ -12,6 +12,13 @@ Run `pnpm dev` for the interactive Turbo task view. Use `pnpm dev --ui=stream` f
 
 Vercel currently builds `apps/web/package.json` via the repository-root `vercel.json`. Leave the project Root Directory at the repository root while older branches still have the previous layout. Once all deployment branches use this workspace, remove the root builder configuration and set the Vercel Root Directory to `apps/web` with access to files outside it.
 
+## Adding a protected page
+
+1. Put the page under `apps/web/src/app/(protected)/`. The group keeps the public URL unchanged and wraps the page in the shared client `AuthGuard`, which reacts to session loss.
+2. Add the path to `src/utils/protected-routes.ts` and use that constant in links and login callbacks. Mirror it in `src/middleware.ts` because Next.js requires literal matchers. Middleware redirects visitors without a session cookie. A cookie alone proves nothing about session validity.
+3. Call `await requireUser(returnTo)` in the server page before loading private data. A server page can render a client form, as in `/recipe/create`. Keep authentication and ownership checks in protected tRPC procedures and other server entry points, which can be called directly.
+4. Run `pnpm --filter web test`. The middleware tests compare static page paths, constants and matchers. For dynamic routes, extend the test with representative URLs and the corresponding Next.js matcher.
+
 ## Unit and component tests
 
 Use Node 22.12+ on the 22.x line or Node 24 and run these commands from the workspace root. The tests run without app credentials, a database, or a running Next.js server.
@@ -64,7 +71,7 @@ We try to keep this project as simple as possible, so you can start with just th
 If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
 
 - [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
+- [Better Auth](https://www.better-auth.com)
 - [Prisma](https://prisma.io)
 - [Tailwind CSS](https://tailwindcss.com)
 - [tRPC](https://trpc.io)

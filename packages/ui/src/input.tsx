@@ -11,7 +11,7 @@ const inputVariants = cva(
       hasLeadingIcon: { true: "pl-10" },
       variant: {
         default:
-          "border border-input ring-offset-background focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-2",
+          "border border-input aria-invalid:border-red-600 aria-invalid:focus-visible:ring-red-600 ring-offset-background focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-2",
         unstyled: "border-none bg-transparent px-0 py-0 focus-visible:ring-0",
       },
     },
