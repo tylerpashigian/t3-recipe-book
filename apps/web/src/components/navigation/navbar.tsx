@@ -74,6 +74,12 @@ const Navbar = () => {
         >
           <NavbarStatic />
           <div className="flex gap-2">
+            {checkingSession && (
+              <div
+                aria-hidden="true"
+                className="bg-secondary h-10 w-32 rounded-md motion-safe:animate-pulse"
+              />
+            )}
             {!!profile && (
               <ButtonLink href={PROTECTED_ROUTES.createRecipe}>
                 Create Recipe
@@ -103,14 +109,16 @@ const Navbar = () => {
                     </div>
                   </SheetTitle>
                 </SheetHeader>
-                <AuthShowcase
-                  onClose={() => setIsOpen(false)}
-                  user={profile}
-                  onSignOut={handleSignOut}
-                  isPending={checkingSession}
-                  hasError={!isSigningOut && !!error}
-                  onRetry={() => void refetchSession()}
-                />
+                <div className="w-full sm:w-80">
+                  <AuthShowcase
+                    onClose={() => setIsOpen(false)}
+                    user={profile}
+                    onSignOut={handleSignOut}
+                    isPending={checkingSession}
+                    hasError={!isSigningOut && !!error}
+                    onRetry={() => void refetchSession()}
+                  />
+                </div>
               </SheetContent>
             </Sheet>
           </div>

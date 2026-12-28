@@ -89,3 +89,23 @@ test("sign-out closes the drawer immediately and prevents reopening during sessi
   fireEvent.click(trigger);
   expect(screen.getByRole("button", { name: "Sign out" })).toBeEnabled();
 });
+
+test("a returning user's open drawer replaces the skeleton with their profile", () => {
+  auth.mockReturnValue({ session: null, isPending: true });
+  const { rerender } = render(<Navbar />);
+  fireEvent.click(screen.getByRole("button", { name: "Toggle user menu" }));
+  const drawer = screen.getByRole("dialog");
+  expect(screen.getByRole("status")).toHaveTextContent("Checking your session");
+  expect(screen.queryByText("Create Recipe")).toBeNull();
+
+  const session = {
+    user: { id: "viewer", name: "Test user", email: "viewer@example.test" },
+  };
+  auth.mockReturnValue({ session, isPending: false });
+  rerender(<Navbar />);
+  expect(screen.getByRole("dialog")).toBe(drawer);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByText("Test user")).toBeVisible();
+  expect(screen.getByRole("link", { name: "View Profile" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
+});

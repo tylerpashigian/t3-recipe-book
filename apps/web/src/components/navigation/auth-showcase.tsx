@@ -34,9 +34,15 @@ export const AuthShowcase = ({
         className="flex flex-col items-center gap-3 pt-4 motion-safe:animate-pulse"
       >
         <span className="sr-only">Checking your session</span>
-        <div className="bg-muted size-16 rounded-full" />
-        <div className="bg-muted h-4 w-1/2 rounded" />
-        <div className="bg-muted h-10 w-full rounded" />
+        <div className="flex flex-col items-center">
+          <div className="bg-secondary h-24 w-24 rounded-full border-4 border-white dark:border-gray-900" />
+          <div className="bg-border my-1.5 h-3 w-28 rounded-full" />
+          <div className="bg-secondary my-1 h-3 w-44 rounded-full" />
+        </div>
+        <div className="bg-border h-10 w-full rounded-md" />
+        <div className="flex h-10 items-center">
+          <div className="bg-secondary h-3 w-16 rounded-full" />
+        </div>
       </div>
     );
   }
@@ -55,65 +61,56 @@ export const AuthShowcase = ({
   const displayName: string | undefined = user?.name ?? undefined;
 
   return (
-    <div className="flex min-w-[20vw] flex-col items-start space-y-3">
-      <div className="flex w-full flex-col items-center space-y-3 pt-4">
-        {!!user ? (
-          <>
-            <div className="flex flex-col items-center md:items-center">
-              <Avatar size="lg" variant="framed">
-                <AvatarImage alt="User Avatar" src={user.image ?? ""} />
-                <AvatarFallback>
-                  <FaUser />
-                </AvatarFallback>
-              </Avatar>
-              {displayName ? (
-                <h3 className="text-foreground font-semibold">{displayName}</h3>
-              ) : null}
-              {user.email ? (
-                <p className="text-forked-secondary-foreground text-sm">
-                  {user.email}
-                </p>
-              ) : null}
-            </div>
-            <ButtonLink size="full" onClick={onClose} href={`/user/${user.id}`}>
-              View Profile
-            </ButtonLink>
-            <Button
-              type="button"
-              size="full"
-              variant="ghost"
-              onClick={onSignOut}
-            >
-              Sign out
-            </Button>
-          </>
-        ) : (
-          <>
-            <div className="text-center">
-              <h3 className="text-foreground mb-2 text-lg font-semibold">
-                Join the Forked Community
+    <div className="flex w-full flex-col items-center space-y-3 pt-4">
+      {!!user ? (
+        <>
+          <div className="flex w-full flex-col items-center break-words text-center">
+            <Avatar size="lg" variant="framed">
+              <AvatarImage alt="User Avatar" src={user.image ?? ""} />
+              <AvatarFallback>
+                <FaUser />
+              </AvatarFallback>
+            </Avatar>
+            {displayName ? (
+              <h3 className="text-foreground max-w-full font-semibold">
+                {displayName}
               </h3>
-              <p
-                className="text-forked-secondary-foreground text-sm md:max-w-xs"
-                id="problem-text"
-              >
-                Create an account to save your favorite recipes, share your
-                culinary creations, and connect with fellow food lovers.
+            ) : null}
+            {user.email ? (
+              <p className="text-forked-secondary-foreground max-w-full text-sm">
+                {user.email}
               </p>
-            </div>
-            <ButtonLink
-              size="full"
-              href={getCurrentLoginUrl()}
-              onClick={onClose}
+            ) : null}
+          </div>
+          <ButtonLink size="full" onClick={onClose} href={`/user/${user.id}`}>
+            View Profile
+          </ButtonLink>
+          <Button type="button" size="full" variant="ghost" onClick={onSignOut}>
+            Sign out
+          </Button>
+        </>
+      ) : (
+        <>
+          <div className="text-center">
+            <h3 className="text-foreground mb-2 text-lg font-semibold">
+              Join the Forked Community
+            </h3>
+            <p
+              className="text-forked-secondary-foreground text-sm md:max-w-xs"
+              id="problem-text"
             >
-              Sign in
-            </ButtonLink>
-            <ButtonLink size={"full"} href={"/auth/register"} onClick={onClose}>
-              <>Create</>
-            </ButtonLink>
-          </>
-        )}
-      </div>
+              Create an account to save your favorite recipes, share your
+              culinary creations, and connect with fellow food lovers.
+            </p>
+          </div>
+          <ButtonLink size="full" href={getCurrentLoginUrl()} onClick={onClose}>
+            Sign in
+          </ButtonLink>
+          <ButtonLink size={"full"} href={"/auth/register"} onClick={onClose}>
+            <>Create</>
+          </ButtonLink>
+        </>
+      )}
     </div>
   );
 };
