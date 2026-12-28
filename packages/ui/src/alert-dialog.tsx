@@ -21,15 +21,19 @@ AlertDialogTrigger.displayName = "AlertDialogTrigger";
 
 const AlertDialogPortal = AlertDialogPrimitive.Portal;
 
+type Backdrop = "dimmed" | "opaque";
+
 const AlertDialogOverlay = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Overlay>,
   ComponentProps<
     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>
-  >
->(({ ...props }, ref) => (
+  > & { backdrop?: Backdrop }
+>(({ backdrop = "dimmed", ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
     className={
-      "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+      backdrop === "opaque"
+        ? "bg-background fixed inset-0 z-50"
+        : "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
     }
     {...withoutStyleOverrides(props)}
     ref={ref}
@@ -41,10 +45,10 @@ const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   ComponentProps<
     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
-  > & { variant?: "default" | "responsive" }
->(({ variant = "default", ...props }, ref) => (
+  > & { variant?: "default" | "responsive"; backdrop?: Backdrop }
+>(({ variant = "default", backdrop, ...props }, ref) => (
   <AlertDialogPortal>
-    <AlertDialogOverlay />
+    <AlertDialogOverlay backdrop={backdrop} />
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(

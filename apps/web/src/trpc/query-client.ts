@@ -1,15 +1,33 @@
 import {
   defaultShouldDehydrateQuery,
   QueryClient,
+  QueryCache,
+  MutationCache,
 } from "@tanstack/react-query";
 import SuperJSON from "superjson";
 
-export const createQueryClient = () =>
-  new QueryClient({
+import { TRPCClientError } from "@trpc/client";
+import type { AppRouter } from "~/server/api/root";
+
+function isUnauthorized(error: unknown) {
+  if (!(error instanceof TRPCClientError)) return false;
+  const clientError = error as TRPCClientError<AppRouter>;
+  return clientError.data?.code === "UNAUTHORIZED";
+}
+
+export const createQueryClient = (onUnauthorized?: () => void) => {
+  const onError = (error: unknown) => {
+    if (isUnauthorized(error)) onUnauthorized?.();
+  };
+  return new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: {
-        // With SSR, we usually want to set some default staleTime
-        // above 0 to avoid refetching immediately on the client
+        retry: (failures, error) =>
+          typeof window !== "undefined" &&
+          !isUnauthorized(error) &&
+          failures < 3,
         staleTime: 30 * 1000,
       },
       dehydrate: {
@@ -23,3 +41,4 @@ export const createQueryClient = () =>
       },
     },
   });
+};

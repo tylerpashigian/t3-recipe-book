@@ -1,5 +1,3 @@
-"use client";
-
 import { Button } from "@forked/ui/button";
 import { useState } from "react";
 import { useAuth } from "~/hooks/use-auth";

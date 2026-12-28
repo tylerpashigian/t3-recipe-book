@@ -21,7 +21,8 @@ import type { LoginFormModel } from "~/models/user";
 import { getLoginRedirectUrl } from "~/utils/login-redirect";
 
 const Login = () => {
-  const { login, loginWithGoogle, isAuthenticated } = useAuth();
+  const { login, loginWithGoogle, isAuthenticated, error, isRefetching } =
+    useAuth();
   const getRedirectTo = () => getLoginRedirectUrl(window.location.href);
 
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
@@ -32,8 +33,8 @@ const Login = () => {
     window.location.replace(getLoginRedirectUrl(window.location.href));
   }
   useEffect(() => {
-    if (isAuthenticated) finishLogin();
-  }, [isAuthenticated]);
+    if (isAuthenticated && !error && !isRefetching) finishLogin();
+  }, [isAuthenticated, error, isRefetching]);
 
   const form = useForm<LoginFormModel>({
     defaultValues: {

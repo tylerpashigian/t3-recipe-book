@@ -9,6 +9,7 @@ import RecipeDetails, {
 import RecipeForm from "~/components/recipe/recipe-form";
 import { type FullRecipe, type RecipeFormModel } from "~/models/recipe";
 import { useRecipe } from "~/hooks/data/recipe";
+import { useAuth } from "~/hooks/use-auth";
 import WithNavBar from "~/components/navigation/with-navbar";
 
 export default function RecipePage({
@@ -17,6 +18,7 @@ export default function RecipePage({
   initialRecipe: FullRecipe;
 }) {
   const router = useRouter();
+  const { user } = useAuth();
   const [pageType, setPageType] = useState(DetailsPageType.Details);
 
   const {
@@ -99,7 +101,8 @@ export default function RecipePage({
               <>
                 {pageType === DetailsPageType.Details && (
                   <RecipeDetails
-                    isViewerStateReady={!!clientRecipe}
+                    canManage={!!user && user.id === recipe.author?.id}
+                    canFavorite={!!user && !!clientRecipe && !!recipe.author}
                     author={recipe.author}
                     recipe={recipe.recipe}
                     pageTypeHandler={pageTypeHandler}

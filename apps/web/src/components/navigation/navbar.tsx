@@ -5,9 +5,8 @@
  * @see https://v0.dev/t/plBYy1Gcqzx
  */
 import React, { useState } from "react";
-import { SignOutButton } from "~/components/sign-out-button";
-import { getCurrentLoginUrl } from "~/utils/login-redirect";
-import { useSession, type Session } from "~/lib/auth-client";
+import { PROTECTED_ROUTES } from "~/utils/protected-routes";
+import { useAuth } from "~/hooks/use-auth";
 
 import { FaUser } from "react-icons/fa6";
 import NavbarStatic from "./navbar-static";
@@ -19,88 +18,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@forked/ui/sheet";
-import { Avatar, AvatarFallback, AvatarImage } from "@forked/ui/avatar";
 import { useViewportPosition } from "~/hooks/use-viewport-position";
 import { cn } from "~/lib/utils";
-
-type Props = {
-  setIsDrawerOpen: (isOpen: boolean) => void;
-  session: Session | null;
-};
-
-export const AuthShowcase = ({ setIsDrawerOpen, session }: Props) => {
-  const displayName: string | undefined = session?.user.name ?? undefined;
-
-  return (
-    <div className="flex min-w-[20vw] flex-col items-start space-y-3">
-      <div className="flex w-full flex-col items-center space-y-3 pt-4">
-        {!!session ? (
-          <>
-            <div className="flex flex-col items-center md:items-center">
-              <Avatar size="lg" variant="framed">
-                <AvatarImage
-                  alt="User Avatar"
-                  src={session.user?.image ?? ""}
-                />
-                <AvatarFallback>
-                  <FaUser />
-                </AvatarFallback>
-              </Avatar>
-              {displayName ? (
-                <h3 className="text-foreground font-semibold">{displayName}</h3>
-              ) : null}
-              {session.user.email ? (
-                <p className="text-forked-secondary-foreground text-sm">
-                  {session.user.email}
-                </p>
-              ) : null}
-            </div>
-            <ButtonLink
-              size="full"
-              onClick={() => setIsDrawerOpen(false)}
-              href={`/user/${session.user.id}`}
-            >
-              View Profile
-            </ButtonLink>
-            <SignOutButton />
-          </>
-        ) : (
-          <>
-            <div className="text-center">
-              <h3 className="text-foreground mb-2 text-lg font-semibold">
-                Join the Forked Community
-              </h3>
-              <p
-                className="text-forked-secondary-foreground text-sm md:max-w-xs"
-                id="problem-text"
-              >
-                Create an account to save your favorite recipes, share your
-                culinary creations, and connect with fellow food lovers.
-              </p>
-            </div>
-            <ButtonLink
-              size="full"
-              href={getCurrentLoginUrl()}
-              onClick={() => setIsDrawerOpen(false)}
-            >
-              Sign in
-            </ButtonLink>
-            <ButtonLink
-              size={"full"}
-              href={"/auth/register"}
-              onClick={() => setIsDrawerOpen(false)}
-            >
-              <>Create</>
-            </ButtonLink>
-          </>
-        )}
-      </div>
-    </div>
-  );
-};
+import { AuthShowcase } from "./auth-showcase";
 
 const Navbar = () => {
-  const { data: session } = useSession();
+  const { session, isPending, isRefetching, error, refetchSession } = useAuth();
+  const checkingSession = isPending || isRefetching;
   const [isOpen, setIsOpen] = useState(false);
   const { ref: scrollMarker, isAbove: scrolled } = useViewportPosition();
 
@@ -128,11 +52,13 @@ const Navbar = () => {
           <NavbarStatic />
           <div className="flex gap-2">
             {!!session && (
-              <ButtonLink href={"/recipe/create"}>Create Recipe</ButtonLink>
+              <ButtonLink href={PROTECTED_ROUTES.createRecipe}>
+                Create Recipe
+              </ButtonLink>
             )}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger>
-                {session ? (
+                {checkingSession || error != null || session != null ? (
                   <div>
                     <FaUser />
                     <span className="sr-only">Toggle user menu</span>
@@ -154,7 +80,13 @@ const Navbar = () => {
                     </div>
                   </SheetTitle>
                 </SheetHeader>
-                <AuthShowcase setIsDrawerOpen={setIsOpen} session={session} />
+                <AuthShowcase
+                  onClose={() => setIsOpen(false)}
+                  session={session}
+                  isPending={checkingSession}
+                  hasError={!!error}
+                  onRetry={() => void refetchSession()}
+                />
               </SheetContent>
             </Sheet>
           </div>
